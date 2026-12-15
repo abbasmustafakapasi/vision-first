@@ -213,7 +213,14 @@ input[type=range]{width:100%;accent-color:var(--grape)}
           <label><input type="checkbox" id="crowdChk" checked> Crowding box around each ring</label>
           <label><input type="checkbox" id="soundChk" checked> Happy sounds</label>
           <label><input type="checkbox" id="voiceChk" checked> Hoot talks (reads the instructions aloud)</label>
+          <label><input type="checkbox" id="padChk" checked> Show answer buttons on screen</label>
         </div>
+        <div class="row" style="margin-top:10px">
+          <label for="voiceSel" style="font-weight:800">Hoot's voice:</label>
+          <select id="voiceSel" style="max-width:260px"><option value="">Best cheerful voice (automatic)</option></select>
+          <button type="button" class="btn ghost" id="voiceTest">🔊 Try it</button>
+        </div>
+        <p class="small muted">Voices come from the device, so they differ between laptops. Try a few and keep the happiest. Untick "Show answer buttons" to keep the panel clean and use the keyboard arrows instead.</p>
         <p class="small muted">The crowding box is a thin frame used on children's eye charts. Without it, a single ring is easier to see than letters in a row, so some weak eyes could be missed.</p>
       </fieldset>
     </details>
@@ -366,7 +373,7 @@ var SEQ = {
 };
 
 /* ---------- state ---------- */
-var S = {dist:3000, ppm:null, method:'card', pass:4, order:'R', crowd:true, sound:true, voice:true, lang:'en', buddy:'purple', dpr:window.devicePixelRatio||1};
+var S = {voiceName:'', pad:true, dist:3000, ppm:null, method:'card', pass:4, order:'R', crowd:true, sound:true, voice:true, lang:'en', buddy:'purple', dpr:window.devicePixelRatio||1};
 var session = [];   // results of children tested since the page was opened (memory only)
 var BUDDY = {purple:['#7c5cff','#5a3fd6'], orange:['#ff8a3d','#d9661c'], green:['#2fbf8f','#1c8a66'], pink:['#ff6fb0','#d6478a']};
 
@@ -401,13 +408,33 @@ function speak(html){
   if(!S.voice || !('speechSynthesis' in window)) return;
   try{
     speechSynthesis.cancel();
-    var u=new SpeechSynthesisUtterance(plainText(html)); u.rate=0.92; u.pitch=1.25;
-    var want=T().voice, vs=speechSynthesis.getVoices().filter(function(v){return v.lang && v.lang.toLowerCase().indexOf(want)===0;});
-    if(vs.length) u.voice=vs[0]; u.lang = want==='ar' ? 'ar-SA' : 'en-GB';
+    var u=new SpeechSynthesisUtterance(plainText(html)); u.rate=1.1; u.pitch=1.6; u.volume=1;
+    var v=pickVoice(); if(v){ u.voice=v; if(/natural|online|neural/i.test(v.name)) u.pitch=1.3; }
+    u.lang = T().voice==='ar' ? 'ar-SA' : 'en-GB';
     speechSynthesis.speak(u);
   }catch(e){}
 }
 var lastSay={};
+/* Prefer bright, friendly voices; natural/online voices sound far more lively than old robotic ones */
+var LIKED=['aria','jenny','ana','libby','sonia','natasha','emma','michelle','samantha','karen','moira','tessa','google uk english female','google us english','zira','hazel','susan','zariyah','salma','hamed'];
+function voicesFor(lang){ try{ return speechSynthesis.getVoices().filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf(lang)===0; }); }catch(e){ return []; } }
+function scoreVoice(v){ var n=v.name.toLowerCase(), s=0;
+  if(/natural|neural|online/.test(n)) s+=50;
+  LIKED.forEach(function(k,i){ if(n.indexOf(k)>=0) s+=40-i; });
+  if(/female/.test(n)) s+=5; if(/male\b|david|mark|george|james|daniel|fred|albert/.test(n) && !/female/.test(n)) s-=15;
+  return s; }
+function pickVoice(){
+  var lang=T().voice, list=voicesFor(lang);
+  if(S.voiceName && lang==='en'){ var m=list.filter(function(v){return v.name===S.voiceName;})[0]; if(m) return m; }
+  list.sort(function(a,b){ return scoreVoice(b)-scoreVoice(a); });
+  return list[0]||null;
+}
+function fillVoices(){
+  var sel=document.getElementById('voiceSel'); if(!sel) return;
+  var list=voicesFor('en').sort(function(a,b){ return scoreVoice(b)-scoreVoice(a); });
+  sel.innerHTML='<option value="">Best cheerful voice (automatic)</option>'+list.map(function(v){ return '<option>'+v.name.replace(/[<>&]/g,'')+'</option>'; }).join('');
+  sel.value=S.voiceName||'';
+}
 var calibrated = false;
 var run = null;   // current child's test
 
@@ -529,6 +556,11 @@ $('orderSel').onchange=function(){ S.order=this.value; save(); };
 $('crowdChk').onchange=function(){ S.crowd=this.checked; save(); };
 $('soundChk').onchange=function(){ S.sound=this.checked; save(); };
 $('voiceChk').onchange=function(){ S.voice=this.checked; save(); };
+$('padChk').onchange=function(){ S.pad=this.checked; save(); applyPad(); };
+function applyPad(){ document.querySelector('#testScreen .pad').classList.toggle('hidden', !S.pad); }
+$('voiceSel').onchange=function(){ S.voiceName=this.value; save(); };
+$('voiceTest').onclick=function(){ var v=S.voice; S.voice=true; speak(S.lang==='ar' ? 'مرحبًا! أنا هوت. هيا نلعب!' : "Hi! I'm Hoot! Let's play the Magic Ring game!"); S.voice=v; };
+if('speechSynthesis' in window){ try{ fillVoices(); speechSynthesis.onvoiceschanged=fillVoices; }catch(e){} }
 Array.prototype.forEach.call(document.querySelectorAll('input[name=lang]'),function(r){ r.onchange=function(){ S.lang=r.value; save(); }; });
 if('speechSynthesis' in window){ try{ speechSynthesis.getVoices(); }catch(e){} }
 $('fsBtn').onclick=function(){ try{ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }catch(e){} };
@@ -759,7 +791,7 @@ $('nextChild').onclick=function(){ run=null; $('childCode').value=''; goWelcome(
 load();
 Array.prototype.forEach.call(document.querySelectorAll('input[name=dist]'),function(r){ r.checked = (+r.value===S.dist); });
 Array.prototype.forEach.call(document.querySelectorAll('input[name=pass]'),function(r){ r.checked = (+r.value===S.pass); });
-$('orderSel').value=S.order; $('crowdChk').checked=S.crowd; $('soundChk').checked=S.sound; $('voiceChk').checked=S.voice;
+$('orderSel').value=S.order; $('crowdChk').checked=S.crowd; $('soundChk').checked=S.sound; $('voiceChk').checked=S.voice; $('padChk').checked=S.pad; applyPad();
 Array.prototype.forEach.call(document.querySelectorAll('input[name=lang]'),function(r){ r.checked = (r.value===S.lang); });
 setTab(S.method==='ruler'?'ruler':'card');
 if(S.ppm && Math.abs((window.devicePixelRatio||1)-S.dpr)<0.01){

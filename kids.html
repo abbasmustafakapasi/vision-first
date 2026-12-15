@@ -197,11 +197,11 @@ body.quiet .floaty{display:none}
     <fieldset>
       <legend>4 · Child's age</legend>
       <div class="choice">
-        <label><input type="radio" name="pass" value="3"> 4–5 years (until 6th birthday) · pass at 6/12</label>
-        <label><input type="radio" name="pass" value="4" checked> 6 years and up · pass at 6/9</label>
-        <label><input type="radio" name="pass" value="5"> Older students · pass at 6/6</label>
+        <label><input type="radio" name="pass" value="3"> 4–5 years · pass at 6/12</label>
+        <label><input type="radio" name="pass" value="4" checked> 5–6 years · pass at 6/9</label>
+        <label><input type="radio" name="pass" value="5"> Older students (7 years and up) · pass at 6/6</label>
       </div>
-      <p class="small muted">Pass lines follow children's vision-screening guidance (AAPOS) and were checked with an optometrist. Young children's sight is still developing: 6/12 is fine at 4–5, but by age 6 it should reach 6/9 or better.</p>
+      <p class="small muted">Pass lines follow children's vision-screening guidance (AAPOS) and were checked with an optometrist. Young children's sight is still developing: 6/12 is fine at 4–5, it should reach 6/9 by 5–6, and 6/6 in older students.</p>
     </fieldset>
 
     <details>
@@ -772,7 +772,7 @@ function verdictFor(bR,bL){
   var weak=[]; if(bR<S.pass) weak.push('right'); if(bL<S.pass) weak.push('left');
   if(weak.length) return {pass:false, why:'The '+weak.join(' and ')+' eye did not reach the pass line (6/'+passLine+') for this age. Please see an optometrist for a full eye test.'};
   if(Math.abs(bR-bL)>=2) return {pass:false, why:'Both eyes reached the pass line, but one eye saw 2 or more lines better than the other. This difference can be an early sign of a "lazy eye", so please see an optometrist.'};
-  if(S.pass===3 && Math.min(bR,bL)<4) return {pass:true, why:'Both eyes reached the pass line (6/12) for this age. This is normal at 4–5 years, but sight should improve to 6/9 or 6/6 by age 6, so please recheck in about a year.'};
+  if(S.pass===3 && Math.min(bR,bL)<4) return {pass:true, why:'Both eyes reached the pass line (6/12) for this age. This is normal at 4–5 years, but sight should improve to 6/9 or better over the next year, so please recheck in about a year.'};
   return {pass:true, why:'Both eyes reached the pass line (6/'+passLine+') for this age.'};
 }
 function finish(){

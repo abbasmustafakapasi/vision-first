@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#bfe9ff">
+<title>Vision First Kids — The Magic Ring Game</title>
+<meta name="author" content="Abbas Mustafa Kapasi">
+<style>
+:root{
+  --ink:#24214a;--soft:#5b5880;--sky:#bfe9ff;--sky2:#e8f7ff;--sun:#ffd34d;--sun-d:#e0a800;
+  --coral:#ff6f61;--coral-d:#d94a3d;--mint:#3fd0b0;--mint-d:#20a487;--grape:#7c5cff;--grape-d:#5a3fd6;
+  --card:#ffffff;--line:#24214a;--red:#d61f1f;--blue:#1f4fd6;--ok:#1d8a5a;--warn:#c0392b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Nunito","Segoe UI",system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(circle at 12% 18%,#fff 0 60px,transparent 61px),radial-gradient(circle at 88% 12%,#fff 0 44px,transparent 45px),
+  radial-gradient(circle at 80% 88%,#fff6c9 0 90px,transparent 91px),linear-gradient(180deg,var(--sky),var(--sky2));min-height:100vh;line-height:1.45}
+body.quiet{background:#fff}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem}
+.brand .dot{width:38px;height:38px;border-radius:50%;background:var(--sun);border:3px solid var(--line);display:grid;place-items:center;font-size:20px}
+.pill{font-size:.85rem;font-weight:700;background:#fff;border:2px solid var(--line);border-radius:999px;padding:5px 12px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:26px;box-shadow:0 7px 0 var(--line);padding:clamp(18px,4vw,34px);margin-bottom:22px}
+h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;margin:.1em 0 .25em;letter-spacing:-.02em}
+h2{font-size:clamp(1.35rem,3.6vw,2rem);margin:.1em 0 .4em}
+h3{font-size:1.1rem;margin:1em 0 .4em}
+p{margin:.35em 0}
+.muted{color:var(--soft)}
+.small{font-size:.88rem}
+.center{text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid var(--line);border-radius:18px;padding:12px 22px;font-weight:800;font-size:1.05rem;
+  background:var(--sun);box-shadow:0 5px 0 var(--line);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.btn.big{font-size:1.4rem;padding:16px 34px;border-radius:22px}
+.btn.coral{background:var(--coral);color:#fff}.btn.mint{background:var(--mint)}.btn.grape{background:var(--grape);color:#fff}
+.btn.white{background:#fff}
+.btn.ghost{background:#fff;box-shadow:0 3px 0 var(--line);padding:8px 14px;font-size:.92rem;border-width:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hidden{display:none!important}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;align-items:center}
+.owl{width:100%;max-width:260px;display:block;margin:auto}
+.owl.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+@media (max-width:640px){.hero{grid-template-columns:1fr}.owl{max-width:170px}}
+@media (prefers-reduced-motion:reduce){.owl.bob{animation:none}}
+/* set-up */
+fieldset{border:2px dashed #c9c4e8;border-radius:18px;padding:14px 16px;margin:0 0 14px}
+legend{font-weight:800;padding:0 6px}
+.choice{display:flex;gap:10px;flex-wrap:wrap}
+.choice label{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:14px;padding:9px 13px;background:#fff;font-weight:700;cursor:pointer}
+.choice input{accent-color:var(--grape);width:18px;height:18px}
+.choice label:has(input:checked){background:#efeaff}
+input[type=number],input[type=text],select{border:2px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--grape)}
+.cardbox{border:3px dashed var(--grape);border-radius:12px;background:repeating-linear-gradient(45deg,#f3efff 0 10px,#fff 10px 20px);margin:10px 0;display:grid;place-items:center;font-weight:800;color:var(--grape-d)}
+.bar{height:26px;background:#111;width:100mm;position:relative;margin:12px 0 6px}
+.bar:before,.bar:after{content:"";position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--red)}.bar:before{left:0}.bar:after{right:0}
+.barwrap{overflow-x:auto;padding:6px 2px}
+.tabs{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.tabs button{border:2px solid var(--line);border-radius:12px;background:#fff;padding:7px 14px;font-weight:800}
+.tabs button[aria-selected=true]{background:var(--grape);color:#fff}
+.checkzone{background:#fff;border:2px solid #ddd;border-radius:12px;padding:16px;text-align:center;overflow-x:auto}
+.note{background:#fff7d6;border:2px solid #f0cf6a;border-radius:14px;padding:10px 14px;font-size:.92rem}
+.note.red{background:#ffecea;border-color:#f3a59c}
+.okmsg{color:var(--ok);font-weight:800}
+/* quiet test screen */
+#testScreen{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;z-index:10}
+#testScreen .tbar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:.85rem;color:#666;gap:10px;flex-wrap:wrap}
+.eyetag{display:inline-flex;align-items:center;gap:6px;font-weight:800}
+.eyetag i{width:12px;height:12px;border-radius:50%;display:inline-block}
+#field{flex:1;display:grid;place-items:center;background:#fff;min-height:0}
+#field svg{display:block}
+.pad{display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,62px);gap:8px;justify-content:center;padding:6px 0 16px}
+.pad button{border:2px solid #bbb;border-radius:14px;background:#fff;font-size:1.6rem;font-weight:800;color:#333}
+.pad button:active{background:#eee}
+.pad .up{grid-column:2;grid-row:1}.pad .left{grid-column:1;grid-row:2}.pad .none{grid-column:2;grid-row:2;font-size:.8rem}.pad .right{grid-column:3;grid-row:2}.pad .down{grid-column:2;grid-row:3}
+.tfoot{display:flex;justify-content:center;gap:10px;padding:0 0 14px;flex-wrap:wrap}
+.tfoot button{border:1px solid #ccc;background:#fff;border-radius:10px;padding:6px 12px;font-size:.85rem;color:#555}
+#cheer{position:fixed;right:16px;bottom:16px;background:#fff;border:2px solid #ddd;border-radius:14px;padding:8px 14px;font-weight:800;color:#555;opacity:0;transition:opacity .15s;z-index:11;pointer-events:none}
+#cheer.show{opacity:1}
+/* practice */
+.practicefield{background:#fff;border:2px solid #ddd;border-radius:16px;min-height:220px;display:grid;place-items:center;margin:12px 0;overflow:hidden}
+.ppad{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ppad button{width:74px;height:64px;border:3px solid var(--line);border-radius:16px;background:var(--sun);font-size:1.8rem;font-weight:800;box-shadow:0 4px 0 var(--line)}
+.feedback{min-height:2.2em;font-weight:800;font-size:1.2rem;text-align:center;margin-top:10px}
+/* cover */
+.swatch{width:120px;height:150px;border-radius:14px;border:3px solid var(--line);box-shadow:0 6px 0 var(--line);margin:auto}
+.cover-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+@media (max-width:640px){.cover-grid{grid-template-columns:1fr}}
+/* results */
+.stars{font-size:2rem;letter-spacing:4px;word-break:break-all;text-align:center}
+.restable{width:100%;border-collapse:collapse;margin:10px 0}
+.restable td,.restable th{border-bottom:1px solid #ddd;padding:9px 8px;text-align:left}
+.verdict{display:inline-block;font-weight:900;font-size:1.25rem;border-radius:14px;padding:8px 16px;border:3px solid var(--line)}
+.verdict.pass{background:#d9f7ea}.verdict.refer{background:#ffe0dc}
+.credits{text-align:center;font-size:.85rem;color:var(--soft);margin-top:8px}
+.credits b{color:var(--ink)}
+#zoomWarn{position:fixed;left:12px;right:12px;top:12px;z-index:30}
+#slip,#cert{display:none}
+#sDone.sessonly .kidcard,#sDone.sessonly .resultcard{display:none}
+#sDone:not(.sessonly) #sessBack{display:none}
+.buddies{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;font-weight:700}
+.buddy{width:42px;height:42px;border-radius:50%;border:3px solid var(--line);box-shadow:0 3px 0 var(--line);padding:0}
+.buddy[aria-pressed=true]{outline:4px solid var(--sun);outline-offset:2px}
+.sesstable{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+.sesstable td,.sesstable th{border-bottom:1px solid #e3e3e3;padding:7px 6px;text-align:left}
+.tagp{font-weight:800;color:var(--ok)}.tagr{font-weight:800;color:var(--warn)}
+.sumrow{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
+.sumrow span{background:#f3f1ff;border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:800}
+.speakbtn{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:800;box-shadow:0 3px 0 var(--line)}
+[dir=rtl] .row{justify-content:flex-start}
+@media print{
+  body{background:#fff}
+  body *{visibility:hidden}
+  body[data-print=slip] #slip,body[data-print=slip] #slip *{visibility:visible}
+  body[data-print=slip] #slip{display:block;position:absolute;left:0;top:0;width:100%;padding:10mm;font-size:12pt}
+  body[data-print=cert] #cert,body[data-print=cert] #cert *{visibility:visible}
+  body[data-print=cert] #cert{display:block;position:absolute;left:0;top:0;width:100%;padding:12mm;text-align:center}
+  #cert .frame{border:6px double #24214a;border-radius:18px;padding:14mm 10mm}
+  #cert .owl{max-width:60mm;animation:none}
+  #slip h2{font-size:18pt}
+}
+</style>
+</head>
+<body>
+<div id="zoomWarn" class="note red hidden"><b>The screen zoom changed.</b> Ring sizes may now be wrong. Go back to <b>Grown-up set-up</b> and check the screen size again. <button class="btn ghost" id="zoomFix" type="button">Open set-up</button></div>
+
+<div class="wrap" id="app">
+  <div class="top">
+    <div class="brand"><span class="dot" aria-hidden="true">👁️</span>Vision First <span class="muted" style="font-weight:700">Kids</span></div>
+    <span class="pill" id="statusPill">Set-up needed</span>
+  </div>
+
+  <!-- 0. GROWN-UP SET-UP -->
+  <section id="sSetup" class="card">
+    <h2>Grown-up set-up</h2>
+    <p class="muted">Do this once per screen. It takes about 2 minutes. Nothing is saved online or sent anywhere.</p>
+
+    <fieldset>
+      <legend>1 · How far will the child stand?</legend>
+      <div class="choice" id="distChoice">
+        <label><input type="radio" name="dist" value="3000" checked> 3 metres (laptop or small room)</label>
+        <label><input type="radio" name="dist" value="6000"> 6 metres (classroom panel)</label>
+      </div>
+      <p class="small muted">Measure the distance with a tape and mark the spot on the floor. The child's eyes must be at this distance.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>2 · Teach the website your screen size</legend>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tabCard" aria-selected="true">Use a bank card</button>
+        <button type="button" role="tab" id="tabRuler" aria-selected="false">Use a tape measure</button>
+      </div>
+      <div id="paneCard">
+        <p>Hold any bank card or ID card flat on the screen. Move the slider until the box is <b>exactly</b> as wide as the card.</p>
+        <div class="cardbox" id="cardBox">card</div>
+        <input type="range" id="cardSlider" min="120" max="1400" step="1" value="324" aria-label="Card box width">
+        <div class="row" style="margin-top:8px"><button type="button" class="btn ghost" id="cardMinus">− smaller</button><button type="button" class="btn ghost" id="cardPlus">+ bigger</button><button type="button" class="btn mint" id="cardApply">✓ It matches</button></div>
+        <p class="small muted">Best for laptops and tablets. On a big classroom panel, use the tape measure instead.</p>
+      </div>
+      <div id="paneRuler" class="hidden">
+        <p>Measure the black bar from red line to red line, in millimetres, and type the number.</p>
+        <div class="barwrap"><div class="bar" id="rulerBar"></div></div>
+        <div class="row"><input type="number" id="rulerMm" min="20" max="600" step="0.5" placeholder="e.g. 275" style="width:150px"><button type="button" class="btn mint" id="rulerApply">✓ Apply</button></div>
+      </div>
+      <p id="calMsg" class="small"></p>
+    </fieldset>
+
+    <fieldset id="checkSet" class="hidden">
+      <legend>3 · Check it worked</legend>
+      <p>Measure the ring below across its widest part. It should be about <b id="checkMm">—</b>. If it is more than 2 mm off, redo step 2.</p>
+      <div class="checkzone" id="checkZone"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>4 · Child's age</legend>
+      <div class="choice">
+        <label><input type="radio" name="pass" value="3"> 4–5 years · pass at 6/12</label>
+        <label><input type="radio" name="pass" value="4" checked> 6 years and up · pass at 6/9</label>
+        <label><input type="radio" name="pass" value="5"> Older students · pass at 6/6</label>
+      </div>
+      <p class="small muted">Pass lines follow children's vision-screening guidance (AAPOS). Ask an optometrist to confirm before using in a school.</p>
+    </fieldset>
+
+    <details>
+      <summary style="font-weight:800;cursor:pointer">More options</summary>
+      <fieldset style="margin-top:10px">
+        <legend>Ring order</legend>
+        <div class="row">
+          <select id="orderSel">
+            <option value="R">Shuffle every time (recommended)</option>
+            <option value="A">Sequence A (matches paper sheet)</option>
+            <option value="B">Sequence B</option><option value="C">Sequence C</option><option value="D">Sequence D</option><option value="E">Sequence E</option>
+          </select>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Child's language</legend>
+        <div class="choice">
+          <label><input type="radio" name="lang" value="en" checked> English</label>
+          <label><input type="radio" name="lang" value="ar"> العربية (Arabic)</label>
+        </div>
+        <p class="small muted">Changes what the child sees and hears. Grown-up parts stay in English.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Extras</legend>
+        <div class="choice">
+          <label><input type="checkbox" id="crowdChk" checked> Crowding box around each ring</label>
+          <label><input type="checkbox" id="soundChk" checked> Happy sounds</label>
+          <label><input type="checkbox" id="voiceChk" checked> Hoot talks (reads the instructions aloud)</label>
+        </div>
+        <p class="small muted">The crowding box is a thin frame used on children's eye charts. Without it, a single ring is easier to see than letters in a row, so some weak eyes could be missed.</p>
+      </fieldset>
+    </details>
+
+    <div class="row" style="margin-top:12px">
+      <button class="btn big coral" id="toWelcome" type="button" disabled>Start the game ▶</button>
+      <button class="btn white" id="fsBtn" type="button">⛶ Full screen</button>
+    </div>
+    <p class="small muted" style="margin-top:10px">Tip: go full screen <b>before</b> the size check. After the check, don't zoom the page.</p>
+  </section>
+
+  <!-- 1. WELCOME -->
+  <section id="sWelcome" class="card hidden">
+    <div class="hero">
+      <div>
+        <div id="kidWelcome"><h1 id="wTitle"></h1>
+        <p style="font-size:1.25rem" id="wLine1"></p>
+        <p style="font-size:1.15rem" id="wLine2"></p>
+        <div class="buddies"><span id="wBuddy"></span>
+          <button type="button" class="buddy" data-b="purple" style="background:#7c5cff" aria-label="Purple"></button>
+          <button type="button" class="buddy" data-b="orange" style="background:#ff8a3d" aria-label="Orange"></button>
+          <button type="button" class="buddy" data-b="green" style="background:#2fbf8f" aria-label="Green"></button>
+          <button type="button" class="buddy" data-b="pink" style="background:#ff6fb0" aria-label="Pink"></button>
+        </div>
+        <div class="row" style="margin-top:16px"><button class="btn big coral" id="toPractice" type="button"></button><button class="speakbtn" type="button" data-say="welcome" aria-label="Hear it again">🔊</button></div></div>
+        <p class="small muted" style="margin-top:14px">Grown-up: child code (optional, no names) <input type="text" id="childCode" maxlength="16" placeholder="e.g. 3B-07" style="width:130px"> · <a href="#" id="toSession">Session results (<span id="sessCount">0</span>)</a> · <a href="#" id="toSetup1">Set-up</a></p>
+      </div>
+      <div id="owlWelcome"></div>
+    </div>
+  </section>
+
+  <!-- 2. PRACTICE -->
+  <section id="sPractice" class="card hidden">
+    <div id="kidPractice"><h2 id="pTitle"></h2>
+    <p style="font-size:1.2rem"><span id="pAsk"></span> <button class="speakbtn" type="button" data-say="practice" aria-label="Hear it again">🔊</button></p></div>
+    <p class="small muted">Grown-up: tap the arrow the child points to.</p>
+    <div class="practicefield" id="practiceField"></div>
+    <div class="ppad" id="practicePad">
+      <button type="button" data-a="left" aria-label="Left">←</button>
+      <button type="button" data-a="up" aria-label="Up">↑</button>
+      <button type="button" data-a="down" aria-label="Down">↓</button>
+      <button type="button" data-a="right" aria-label="Right">→</button>
+    </div>
+    <div class="feedback" id="practiceFb"></div>
+    <div class="row hidden" id="practiceDone" style="justify-content:center;margin-top:10px">
+      <button class="btn big mint" id="toCover" type="button"></button>
+      <button class="btn white" id="practiceAgain" type="button"></button>
+    </div>
+  </section>
+
+  <!-- 3. COVER ONE EYE -->
+  <section id="sCover" class="card hidden">
+    <div class="cover-grid">
+      <div>
+        <div id="kidCover"><h1 id="coverTitle"></h1>
+        <p style="font-size:1.3rem"><span id="coverText"></span> <button class="speakbtn" type="button" data-say="cover" aria-label="Hear it again">🔊</button></p></div>
+        <p class="muted" id="coverAdult"></p>
+        <div class="row" style="margin-top:16px"><button class="btn big coral" id="startEye" type="button"></button></div>
+      </div>
+      <div class="center"><div id="owlCover"></div><div class="swatch" id="coverSwatch" style="margin-top:12px"></div></div>
+    </div>
+  </section>
+
+  <!-- 5. DONE -->
+  <section id="sDone" class="hidden">
+    <div class="card center kidcard">
+      <div id="owlDone" style="max-width:220px;margin:auto"></div>
+      <div id="kidDone"><h1 id="dTitle"></h1>
+      <p style="font-size:1.2rem" id="dStars"></p></div>
+      <div class="stars" id="starRow" aria-hidden="true"></div>
+    </div>
+    <div class="card resultcard">
+      <h2>For the grown-up</h2>
+      <table class="restable">
+        <tr><th></th><th>Smallest line read</th></tr>
+        <tr><td><span class="eyetag"><i style="background:var(--red)"></i>Right eye</span></td><td id="resR">—</td></tr>
+        <tr><td><span class="eyetag"><i style="background:var(--blue)"></i>Left eye</span></td><td id="resL">—</td></tr>
+      </table>
+      <p><span class="verdict" id="verdict">—</span></p>
+      <p id="verdictWhy" style="margin-top:10px"></p>
+      <p class="small muted" id="resMeta"></p>
+      <div class="row" style="margin-top:14px">
+        <button class="btn mint" id="printSlip" type="button">🖨️ Print parent slip</button>
+        <button class="btn grape" id="printCert" type="button">🏅 Print certificate</button>
+        <button class="btn white" id="copyRes" type="button">📋 Copy result</button>
+        <button class="btn coral" id="nextChild" type="button">Next child ▶</button>
+        <button class="btn ghost" id="toSetup2" type="button">Set-up</button>
+      </div>
+      <p class="small" id="copyMsg"></p>
+      <p class="note small" style="margin-top:12px">This is a screening game, not an eye examination. A child who is referred should see an optometrist. A child who passes but has headaches, squints or struggles to see the board should also be checked.</p>
+    </div>
+      <div class="card" id="sessBox">
+        <h2>Everyone tested in this session</h2>
+        <div class="sumrow" id="sessSum"></div>
+        <div style="overflow-x:auto"><table class="sesstable" id="sessTable"></table></div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost" id="copyAll" type="button">📋 Copy all rows</button><button class="btn ghost" id="clearSess" type="button">Clear list</button><button class="btn coral" id="sessBack" type="button">◀ Back to the game</button></div>
+        <p class="small muted">Kept only on this screen until the page is closed. Use child codes, not names.</p>
+      </div>
+  </section>
+
+  <div class="credits">
+    Created by <b>Abbas Mustafa Kapasi</b> · Team Vision First (Aayush, Dhanush, Madhav), Indian School Bousher, Muscat<br>
+    <a href="./">Classroom version</a> · <a href="marker.html">Marker Mode</a>
+  </div>
+</div>
+
+<!-- 4. TEST (quiet, black on white, nothing moves) -->
+<div id="testScreen" class="hidden" aria-live="off">
+  <div class="tbar">
+    <span class="eyetag" id="testEye"><i></i><span></span></span>
+    <span id="testProg"></span>
+    <span>Child points · grown-up taps · keys ← ↑ → ↓ · Space = can't see</span>
+  </div>
+  <div id="field"></div>
+  <div class="pad">
+    <button class="up" type="button" data-a="up" aria-label="Up">↑</button>
+    <button class="left" type="button" data-a="left" aria-label="Left">←</button>
+    <button class="none" type="button" data-a="none">Can't<br>see</button>
+    <button class="right" type="button" data-a="right" aria-label="Right">→</button>
+    <button class="down" type="button" data-a="down" aria-label="Down">↓</button>
+  </div>
+  <div class="tfoot"><button type="button" id="undoBtn">↶ Undo last</button><button type="button" id="quitBtn">Stop test</button></div>
+</div>
+<div id="cheer"></div>
+
+<!-- printable parent slip -->
+<div id="slip"></div>
+<div id="cert"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- geometry ---------- */
+var TAN5 = Math.tan((5/60)*Math.PI/180);           // 5 arc-minutes
+var LINES = [36,24,18,12,9,6];                       // chart lines, 6/36 → 6/6
+var CSS_MM = 96/25.4;                                // CSS px per CSS mm
+var ROT = {right:0,down:90,left:180,up:270};
+var DIRS = ['up','right','down','left'];
+var SEQ = {
+  A:{L:['right','up','down','left','left','right','up','down','left','up','right','down','up','left','right','down','right','left','down','up','left','down','up','right'],
+     R:['down','left','right','up','up','left','down','right','left','down','up','right','down','right','up','left','left','right','up','down','up','left','right','down']},
+  B:{L:['up','left','right','down','down','right','up','left','down','up','right','left','up','left','down','right','down','up','left','right','down','right','left','up'],
+     R:['down','up','right','left','right','down','up','left','up','right','left','down','left','up','right','down','down','right','left','up','right','up','down','left']},
+  C:{L:['left','right','up','down','down','left','up','right','down','up','right','left','down','up','left','right','down','left','right','up','down','right','left','up'],
+     R:['right','left','down','up','left','down','up','right','up','right','left','down','down','left','up','right','right','up','down','left','down','up','left','right']},
+  D:{L:['right','left','down','up','right','up','down','left','up','down','right','left','left','down','up','right','up','down','right','left','down','right','up','left'],
+     R:['up','right','left','down','down','up','right','left','left','up','down','right','right','up','down','left','left','right','down','up','right','down','left','up']},
+  E:{L:['left','down','up','right','right','up','down','left','down','left','right','up','right','up','left','down','left','right','down','up','up','left','down','right'],
+     R:['left','right','up','down','up','down','left','right','up','down','right','left','down','right','up','left','down','up','right','left','right','left','up','down']}
+};
+
+/* ---------- state ---------- */
+var S = {dist:3000, ppm:null, method:'card', pass:4, order:'R', crowd:true, sound:true, voice:true, lang:'en', buddy:'purple', dpr:window.devicePixelRatio||1};
+var session = [];   // results of children tested since the page was opened (memory only)
+var BUDDY = {purple:['#7c5cff','#5a3fd6'], orange:['#ff8a3d','#d9661c'], green:['#2fbf8f','#1c8a66'], pink:['#ff6fb0','#d6478a']};
+
+/* ---------- child-facing words, English and Arabic ---------- */
+var TXT = {
+ en:{dir:'ltr', voice:'en', hi:"Hi! I'm Hoot 👋", l1:"Let's play the <b>Magic Ring game!</b>",
+   l2:"Every ring has a little <b>door</b>. Can you show me which way the door is open?", buddy:'Pick my colour:', play:"Let's play! ▶",
+   pTitle:'Practice time ⭐', pAsk:'Where is the door? <b>Point to it!</b>',
+   yes:function(d){return 'Yes! The door was '+d+'! ⭐';}, no:function(d){return 'Good try! The door was pointing '+d+'. 👀';},
+   d:{up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT'}, expert:'You are a ring expert! Now let’s play for real.',
+   readyP:"I'm ready! ▶", again:'Practise again', pirate:'Pirate time! 🏴‍☠️',
+   cover:function(eye,card,col){return 'Cover your <b>'+eye+'</b> eye with the <b style="color:'+col+'">'+card+'</b> card.';},
+   eyeL:'LEFT', eyeR:'RIGHT', red:'RED', blue:'BLUE', go:'Ready! ▶',
+   done:'You did it, Super Seer! 🌟', stars:function(n){return 'You collected <b>'+n+'</b> stars!';},
+   cheers:['Great looking! ⭐','Super! ⭐','Nice one! ⭐','Well done! ⭐','Keep going! ⭐','Brilliant! ⭐','Wow! ⭐'],
+   certT:'Super Seer Certificate', certB:'for playing the Magic Ring game so well!'},
+ ar:{dir:'rtl', voice:'ar', hi:'مرحبًا! أنا هوت 👋', l1:'هيا نلعب <b>لعبة الحلقة السحرية!</b>',
+   l2:'كل حلقة لها <b>باب</b> صغير. هل تستطيع أن تريني إلى أين الباب مفتوح؟', buddy:'اختر لوني:', play:'هيا نلعب! ▶',
+   pTitle:'وقت التدريب ⭐', pAsk:'أين الباب؟ <b>أشِر إليه!</b>',
+   yes:function(d){return 'نعم! الباب '+d+'! ⭐';}, no:function(d){return 'محاولة جيدة! الباب كان '+d+'. 👀';},
+   d:{up:'إلى الأعلى',down:'إلى الأسفل',left:'إلى اليسار',right:'إلى اليمين'}, expert:'أنت خبير الحلقات! هيا نلعب الآن بشكل حقيقي.',
+   readyP:'أنا جاهز! ▶', again:'تدرّب مرة أخرى', pirate:'وقت القراصنة! 🏴‍☠️',
+   cover:function(eye,card,col){return 'غطِّ عينك <b>'+eye+'</b> بالبطاقة <b style="color:'+col+'">'+card+'</b>.';},
+   eyeL:'اليسرى', eyeR:'اليمنى', red:'الحمراء', blue:'الزرقاء', go:'جاهز! ▶',
+   done:'أحسنت يا بطل النظر! 🌟', stars:function(n){return 'لقد جمعت <b>'+n+'</b> نجمة!';},
+   cheers:['رائع! ⭐','ممتاز! ⭐','أحسنت! ⭐','استمر! ⭐','مذهل! ⭐'],
+   certT:'شهادة بطل النظر', certB:'لأنك لعبت لعبة الحلقة السحرية بشكل رائع!'}
+};
+function T(){ return TXT[S.lang]||TXT.en; }
+function plainText(h){ var d=document.createElement('div'); d.innerHTML=h; return (d.textContent||'').replace(/[\u{1F300}-\u{1FAFF}☀-➿⭐▶️‍]/gu,'').trim(); }
+function speak(html){
+  if(!S.voice || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(plainText(html)); u.rate=0.92; u.pitch=1.25;
+    var want=T().voice, vs=speechSynthesis.getVoices().filter(function(v){return v.lang && v.lang.toLowerCase().indexOf(want)===0;});
+    if(vs.length) u.voice=vs[0]; u.lang = want==='ar' ? 'ar-SA' : 'en-GB';
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+var lastSay={};
+var calibrated = false;
+var run = null;   // current child's test
+
+function $(id){return document.getElementById(id);}
+function load(){ try{ var j=JSON.parse(localStorage.getItem('vfkids_v1')||'null'); if(j&&typeof j==='object'){ for(var k in S){ if(k in j) S[k]=j[k]; } } }catch(e){} }
+function save(){ try{ localStorage.setItem('vfkids_v1',JSON.stringify(S)); }catch(e){} }
+
+/* ring outer size in mm for a 6/denom line at the chosen distance */
+function ringMm(denom){ return S.dist*TAN5*(denom/6); }
+
+/* Landolt C (gap = 1/5 of size), optionally inside a crowding box 0.5 ring-widths away */
+function ringSVG(dir, sizePx, crowd){
+  var d = ROT[dir]||0;
+  var ring = '<g transform="rotate('+d+' 6 6)"><circle cx="6" cy="6" r="2" fill="none" stroke="#000" stroke-width="1"/>'+
+             '<rect x="6.9" y="5.5" width="1.8" height="1" fill="#fff"/></g>';
+  if(crowd){
+    var tot = sizePx*2.4;
+    return '<svg width="'+tot.toFixed(2)+'" height="'+tot.toFixed(2)+'" viewBox="0 0 12 12" shape-rendering="geometricPrecision" role="img" aria-label="ring">'+
+           '<rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="#000" stroke-width="1"/>'+ring+'</svg>';
+  }
+  return '<svg width="'+sizePx.toFixed(2)+'" height="'+sizePx.toFixed(2)+'" viewBox="3.5 3.5 5 5" shape-rendering="geometricPrecision" role="img" aria-label="ring">'+ring+'</svg>';
+}
+
+/* ---------- owl mascot (original drawing) ---------- */
+function owl(o){
+  o=o||{};
+  var col=BUDDY[S.buddy]||BUDDY.purple;
+  var patch='';
+  if(o.patch){ // patch over the owl's own covered eye
+    var cx = o.patch==='L' ? 128 : 72;
+    patch='<path d="M40 70 Q100 40 160 70" stroke="#24214a" stroke-width="5" fill="none"/>'+
+          '<ellipse cx="'+cx+'" cy="92" rx="27" ry="25" fill="#24214a"/><circle cx="'+(cx-8)+'" cy="85" r="4" fill="#fff" opacity=".6"/>';
+  }
+  var medal = o.medal ? '<path d="M88 140 L100 158 L112 140" fill="#ff6f61" stroke="#24214a" stroke-width="3"/><circle cx="100" cy="164" r="16" fill="#ffd34d" stroke="#24214a" stroke-width="4"/><path d="M100 154 l3 7 7 .5-5.5 4.5 2 7-6.5-4-6.5 4 2-7-5.5-4.5 7-.5z" fill="#fff"/>' : '';
+  return '<svg class="owl'+(o.still?'':' bob')+'" viewBox="0 0 200 210" aria-hidden="true">'+
+   '<path d="M52 52 L62 18 L82 42 Z M148 52 L138 18 L118 42 Z" fill="'+col[1]+'" stroke="#24214a" stroke-width="4" stroke-linejoin="round"/>'+
+   '<ellipse cx="100" cy="118" rx="68" ry="78" fill="'+col[0]+'" stroke="#24214a" stroke-width="5"/>'+
+   '<ellipse cx="100" cy="140" rx="40" ry="46" fill="#ffe9a8"/>'+
+   '<path d="M84 128 q8 6 16 0 q8 6 16 0 M80 146 q10 7 20 0 q10 7 20 0 M86 164 q7 5 14 0 q7 5 14 0" stroke="#e0b860" stroke-width="3" fill="none"/>'+
+   '<path d="M34 112 q-18 40 10 64 q6-30 8-52z M166 112 q18 40 -10 64 q-6-30 -8-52z" fill="'+col[1]+'" stroke="#24214a" stroke-width="4" stroke-linejoin="round"/>'+
+   '<circle cx="72" cy="92" r="26" fill="#fff" stroke="#24214a" stroke-width="4"/><circle cx="128" cy="92" r="26" fill="#fff" stroke="#24214a" stroke-width="4"/>'+
+   '<circle cx="76" cy="95" r="11" fill="#24214a"/><circle cx="124" cy="95" r="11" fill="#24214a"/><circle cx="80" cy="90" r="4" fill="#fff"/><circle cx="128" cy="90" r="4" fill="#fff"/>'+
+   '<path d="M92 112 L108 112 L100 126 Z" fill="#ffb02e" stroke="#24214a" stroke-width="3" stroke-linejoin="round"/>'+
+   '<path d="M78 194 l-8 10 M84 194 v12 M90 194 l8 10 M110 194 l-8 10 M116 194 v12 M122 194 l8 10" stroke="#ffb02e" stroke-width="5" stroke-linecap="round"/>'+
+   patch+medal+'</svg>';
+}
+
+/* ---------- sound ---------- */
+var actx=null;
+function tone(freqs,dur){
+  if(!S.sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    var t=actx.currentTime;
+    freqs.forEach(function(f,i){
+      var o=actx.createOscillator(), g=actx.createGain();
+      o.type='sine'; o.frequency.value=f; o.connect(g); g.connect(actx.destination);
+      var s=t+i*dur; g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.18,s+0.02); g.gain.exponentialRampToValueAtTime(0.0001,s+dur);
+      o.start(s); o.stop(s+dur+0.02);
+    });
+  }catch(e){}
+}
+
+/* ---------- screens ---------- */
+var SCREENS=['sSetup','sWelcome','sPractice','sCover','sDone'];
+function show(id){
+  var sess = id==='sSession'; if(sess) id='sDone';
+  $('sDone').classList.toggle('sessonly', sess);
+  if(window.speechSynthesis){ try{ speechSynthesis.cancel(); }catch(e){} }
+  SCREENS.forEach(function(s){ $(s).classList.toggle('hidden', s!==id); });
+  $('testScreen').classList.toggle('hidden', id!=='test');
+  document.body.classList.toggle('quiet', id==='test');
+  $('app').classList.toggle('hidden', id==='test');
+  current=id; window.scrollTo(0,0);
+}
+var current='sSetup';
+
+/* ---------- set-up ---------- */
+function setTab(which){
+  S.method=which;
+  $('tabCard').setAttribute('aria-selected', which==='card'); $('tabRuler').setAttribute('aria-selected', which==='ruler');
+  $('paneCard').classList.toggle('hidden', which!=='card'); $('paneRuler').classList.toggle('hidden', which!=='ruler');
+}
+function drawCardBox(){
+  var w=+$('cardSlider').value; var b=$('cardBox');
+  b.style.width=w+'px'; b.style.height=(w*53.98/85.6)+'px';
+}
+function setCalibrated(ppm, how){
+  S.ppm=ppm; S.dpr=window.devicePixelRatio||1; calibrated=true; save();
+  $('calMsg').innerHTML='<span class="okmsg">✓ Screen size saved ('+how+').</span>';
+  $('zoomWarn').classList.add('hidden');
+  refreshSetup();
+}
+function refreshSetup(){
+  $('toWelcome').disabled=!calibrated;
+  $('statusPill').textContent = calibrated ? (S.dist/1000)+' m · ready' : 'Set-up needed';
+  $('checkSet').classList.toggle('hidden', !calibrated);
+  if(calibrated){
+    var mm=ringMm(36);
+    $('checkMm').textContent=mm.toFixed(1)+' mm';
+    $('checkZone').innerHTML=ringSVG('right', mm*S.ppm, false);
+  }
+}
+$('tabCard').onclick=function(){setTab('card');};
+$('tabRuler').onclick=function(){setTab('ruler');};
+$('cardSlider').oninput=drawCardBox;
+$('cardMinus').onclick=function(){ $('cardSlider').value=+$('cardSlider').value-1; drawCardBox(); };
+$('cardPlus').onclick=function(){ $('cardSlider').value=+$('cardSlider').value+1; drawCardBox(); };
+$('cardApply').onclick=function(){ setCalibrated(+$('cardSlider').value/85.6, 'bank card'); };
+$('rulerApply').onclick=function(){
+  var v=parseFloat($('rulerMm').value);
+  if(!isFinite(v)||v<20||v>600){ $('calMsg').innerHTML='<span style="color:var(--warn);font-weight:800">Type the measured length in mm (between 20 and 600).</span>'; return; }
+  setCalibrated(100*CSS_MM/v, 'tape measure: '+v+' mm');
+};
+$('rulerMm').addEventListener('keydown',function(e){ if(e.key==='Enter') $('rulerApply').click(); });
+Array.prototype.forEach.call(document.querySelectorAll('input[name=dist]'),function(r){ r.onchange=function(){ S.dist=+r.value; save(); refreshSetup(); }; });
+Array.prototype.forEach.call(document.querySelectorAll('input[name=pass]'),function(r){ r.onchange=function(){ S.pass=+r.value; save(); }; });
+$('orderSel').onchange=function(){ S.order=this.value; save(); };
+$('crowdChk').onchange=function(){ S.crowd=this.checked; save(); };
+$('soundChk').onchange=function(){ S.sound=this.checked; save(); };
+$('voiceChk').onchange=function(){ S.voice=this.checked; save(); };
+Array.prototype.forEach.call(document.querySelectorAll('input[name=lang]'),function(r){ r.onchange=function(){ S.lang=r.value; save(); }; });
+if('speechSynthesis' in window){ try{ speechSynthesis.getVoices(); }catch(e){} }
+$('fsBtn').onclick=function(){ try{ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }catch(e){} };
+function setKidDir(){ ['kidWelcome','kidPractice','kidCover','kidDone','practiceFb'].forEach(function(id){ $(id).setAttribute('dir',T().dir); }); }
+function goWelcome(){
+  var t=T(); setKidDir();
+  $('wTitle').innerHTML=t.hi; $('wLine1').innerHTML=t.l1; $('wLine2').innerHTML=t.l2; $('wBuddy').textContent=t.buddy; $('toPractice').textContent=t.play;
+  Array.prototype.forEach.call(document.querySelectorAll('.buddy'),function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-b')===S.buddy); });
+  $('owlWelcome').innerHTML=owl(); $('sessCount').textContent=session.length;
+  lastSay.welcome=t.hi+' '+t.l1+' '+t.l2;
+  show('sWelcome'); speak(lastSay.welcome);
+}
+$('toWelcome').onclick=goWelcome;
+Array.prototype.forEach.call(document.querySelectorAll('.buddy'),function(b){
+  b.onclick=function(){ S.buddy=b.getAttribute('data-b'); save(); tone([660],.08);
+    Array.prototype.forEach.call(document.querySelectorAll('.buddy'),function(x){ x.setAttribute('aria-pressed', x===b); });
+    $('owlWelcome').innerHTML=owl(); };
+});
+Array.prototype.forEach.call(document.querySelectorAll('[data-say]'),function(b){ b.onclick=function(){ var k=b.getAttribute('data-say'); if(lastSay[k]){ var v=S.voice; S.voice=true; speak(lastSay[k]); S.voice=v; } }; });
+$('toSetup1').onclick=function(e){ e.preventDefault(); show('sSetup'); };
+$('toSession').onclick=function(e){ e.preventDefault(); renderSession(); show('sSession'); };
+$('sessBack').onclick=goWelcome;
+$('toSetup2').onclick=function(){ show('sSetup'); };
+$('zoomFix').onclick=function(){ show('sSetup'); };
+
+/* zoom watch: CSS pixels change size when the page is zoomed */
+window.addEventListener('resize',function(){
+  if(calibrated && Math.abs((window.devicePixelRatio||1)-S.dpr)>0.01){
+    calibrated=false; refreshSetup(); $('zoomWarn').classList.remove('hidden');
+    if(current==='test') show('sSetup');
+  }
+});
+
+/* ---------- practice ---------- */
+var PRACTICE=['right','up','left','down'], pIdx=0, pLock=false;
+function showPractice(){
+  var t=T(); setKidDir();
+  $('pTitle').innerHTML=t.pTitle; $('pAsk').innerHTML=t.pAsk; $('toCover').textContent=t.readyP; $('practiceAgain').textContent=t.again;
+  lastSay.practice=t.pTitle+'. '+t.pAsk; speak(lastSay.practice);
+  pIdx=0; $('practiceFb').textContent=''; $('practiceDone').classList.add('hidden'); $('practicePad').classList.remove('hidden');
+  drawPractice(); show('sPractice');
+}
+function drawPractice(){
+  var px=Math.min(ringMm(60)*S.ppm, 180);   // big and friendly, never larger than the box
+  $('practiceField').innerHTML=ringSVG(PRACTICE[pIdx], px, false);
+}
+Array.prototype.forEach.call(document.querySelectorAll('#practicePad button'),function(b){
+  b.onclick=function(){
+    if(pLock) return; pLock=true;
+    var a=b.getAttribute('data-a'), right=PRACTICE[pIdx];
+    var t=T(), msg = a===right ? t.yes(t.d[right]) : t.no(t.d[right]);
+    $('practiceFb').textContent=msg; if(a===right) tone([660,880],.12); speak(msg);
+    setTimeout(function(){
+      pLock=false; pIdx++;
+      if(pIdx>=PRACTICE.length){ $('practicePad').classList.add('hidden'); $('practiceField').innerHTML=owl({still:true}).replace('class="owl','style="max-width:150px" class="owl'); $('practiceDone').classList.remove('hidden'); $('practiceFb').textContent=T().expert; speak(T().expert); }
+      else drawPractice();
+    },1300);
+  };
+});
+$('toPractice').onclick=function(){ newRun(); showPractice(); };
+$('practiceAgain').onclick=showPractice;
+$('toCover').onclick=function(){ showCover('R'); };
+
+/* ---------- a child's test ---------- */
+function shuffled(prev){
+  var a=DIRS.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  if(prev && a[0]===prev){ var t2=a[0]; a[0]=a[1]; a[1]=t2; }
+  return a;
+}
+function makeDirs(){
+  var out=[];
+  for(var i=0;i<LINES.length;i++){ out=out.concat(shuffled(out[out.length-1])); }
+  return out;
+}
+function newRun(){
+  var dirs = S.order==='R' ? {R:makeDirs(), L:makeDirs()} : {R:SEQ[S.order].R.slice(), L:SEQ[S.order].L.slice()};
+  run={eye:'R', dirs:dirs, resp:{R:[],L:[]}, code:($('childCode').value||'').trim(), date:new Date(), busy:false};
+}
+/* Work out where we are from the answers so far (makes Undo simple). A line is read with 3 of 4 correct;
+   it stops early once the outcome is certain (3 right, or 2 wrong). */
+function progress(eye){
+  var r=run.resp[eye], line=0, k=0, c=0, w=0;
+  for(var i=0;i<r.length;i++){
+    if(r[i].ok) c++; else w++; k++;
+    if(c>=3){ line++; k=0; c=0; w=0; if(line>=LINES.length) return {done:true,best:LINES.length-1}; }
+    else if(w>=2){ return {done:true,best:line-1}; }
+  }
+  return {done:false,line:line,k:k,best:line-1};
+}
+function showCover(eye){
+  run.eye=eye;
+  var t=T(); setKidDir();
+  var coverEye = eye==='R' ? t.eyeL : t.eyeR, card = eye==='R' ? t.red : t.blue;
+  $('coverTitle').innerHTML=t.pirate; $('startEye').textContent=t.go;
+  $('coverText').innerHTML=t.cover(coverEye, card, eye==='R'?'var(--red)':'var(--blue)');
+  lastSay.cover=t.pirate+' '+$('coverText').innerHTML;
+  $('coverAdult').textContent='Grown-up: check the card covers the eye fully, the child does not press on the eye, and there is no peeking. Testing the '+(eye==='R'?'RIGHT':'LEFT')+' eye.';
+  $('coverSwatch').style.background = eye==='R' ? 'var(--red)' : 'var(--blue)';
+  $('owlCover').innerHTML=owl({patch: eye==='R' ? 'L' : 'R'});
+  show('sCover'); speak(lastSay.cover);
+}
+$('startEye').onclick=function(){ show('test'); drawRing(); };
+
+function drawRing(){
+  var p=progress(run.eye);
+  if(p.done){ return eyeFinished(); }
+  var idx=p.line*4+p.k, dir=run.dirs[run.eye][idx];
+  var px=ringMm(LINES[p.line])*S.ppm;
+  $('field').innerHTML=ringSVG(dir, px, S.crowd);
+  var tag=$('testEye');
+  tag.querySelector('i').style.background = run.eye==='R' ? 'var(--red)' : 'var(--blue)';
+  tag.querySelector('span').textContent = (run.eye==='R'?'Right':'Left')+' eye';
+  $('testProg').textContent='Line '+(p.line+1)+' of '+LINES.length+' · ring '+(p.k+1);
+  run.current=dir;
+}
+function answer(a){
+  if(!run || current!=='test' || run.busy) return;
+  run.resp[run.eye].push({dir:run.current, ans:a, ok:a===run.current});
+  run.busy=true;
+  $('field').innerHTML='';                 // short blank between rings
+  var ch=$('cheer'); var CH=T().cheers; ch.textContent=CH[Math.floor(Math.random()*CH.length)]; ch.classList.add('show');
+  tone([740],.09);                         // same sound for every answer: no hint about right or wrong
+  setTimeout(function(){ ch.classList.remove('show'); run.busy=false; drawRing(); },380);
+}
+function undo(){
+  if(!run || current!=='test' || run.busy) return;
+  if(run.resp[run.eye].length){ run.resp[run.eye].pop(); drawRing(); }
+}
+function eyeFinished(){
+  if(run.eye==='R'){ tone([523,659,784],.13); showCover('L'); }
+  else finish();
+}
+Array.prototype.forEach.call(document.querySelectorAll('#testScreen .pad button'),function(b){
+  b.onclick=function(){ answer(b.getAttribute('data-a')); };
+});
+$('undoBtn').onclick=undo;
+$('quitBtn').onclick=function(){ if(confirm('Stop this child\u2019s test? The answers will be cleared.')){ run=null; goWelcome(); } };
+document.addEventListener('keydown',function(e){
+  if(current==='test'){
+    var m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',' ':'none','0':'none'};
+    if(m[e.key]){ e.preventDefault(); answer(m[e.key]); }
+    else if(e.key==='Backspace'){ e.preventDefault(); undo(); }
+  } else if(current==='sPractice'){
+    var mp={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+    if(mp[e.key]){ e.preventDefault(); var b=document.querySelector('#practicePad [data-a='+mp[e.key]+']'); if(b && !$('practicePad').classList.contains('hidden')) b.click(); }
+  }
+});
+
+/* ---------- results ---------- */
+function lineLabel(best){
+  if(best<0) return 'Could not read the biggest line (worse than 6/36)';
+  var d=LINES[best];
+  return S.dist===3000 ? '6/'+d+'  <span class="muted small">(3/'+(d/2)+' at 3 m)</span>' : '6/'+d;
+}
+function verdictFor(bR,bL){
+  var passLine=LINES[S.pass];
+  if(bR<0||bL<0) return {pass:false, why:'One eye could not read even the biggest rings. Retest once to make sure the child understood the game. If the result is the same, please see an optometrist.'};
+  var weak=[]; if(bR<S.pass) weak.push('right'); if(bL<S.pass) weak.push('left');
+  if(weak.length) return {pass:false, why:'The '+weak.join(' and ')+' eye did not reach the pass line (6/'+passLine+') for this age. Please see an optometrist for a full eye test.'};
+  if(Math.abs(bR-bL)>=2) return {pass:false, why:'Both eyes reached the pass line, but one eye saw 2 or more lines better than the other. This difference can be an early sign of a "lazy eye", so please see an optometrist.'};
+  return {pass:true, why:'Both eyes reached the pass line (6/'+passLine+') for this age.'};
+}
+function finish(){
+  var bR=progress('R').best, bL=progress('L').best, v=verdictFor(bR,bL);
+  var stars=run.resp.R.length+run.resp.L.length;
+  run.result={bR:bR,bL:bL,v:v};
+  $('owlDone').innerHTML=owl({medal:true});
+  var t=T(); setKidDir();
+  $('dTitle').innerHTML=t.done; $('dStars').innerHTML=t.stars(stars); $('starRow').textContent='⭐'.repeat(Math.min(stars,40));
+  $('resR').innerHTML=lineLabel(bR); $('resL').innerHTML=lineLabel(bL);
+  var vd=$('verdict'); vd.textContent= v.pass ? '✓ Pass' : 'Refer to an optometrist'; vd.className='verdict '+(v.pass?'pass':'refer');
+  $('verdictWhy').textContent=v.why;
+  $('resMeta').textContent=(run.code?'Child '+run.code+' · ':'')+run.date.toLocaleDateString('en-GB')+' · '+(S.dist/1000)+' m · pass line 6/'+LINES[S.pass]+' · '+(S.order==='R'?'shuffled rings':'sequence '+S.order)+(S.crowd?' · crowding box on':'');
+  $('copyMsg').textContent='';
+  buildSlip(); buildCert();
+  session.push({code:run.code||'—', date:run.date, dist:S.dist, bR:bR, bL:bL, pass:v.pass, passLine:LINES[S.pass]});
+  renderSession();
+  tone([523,659,784,1047],.14);
+  show('sDone'); speak(t.done+' '+t.stars(stars));
+}
+function buildSlip(){
+  var r=run.result, plain=function(b){ return b<0?'worse than 6/36':'6/'+LINES[b]; };
+  $('slip').innerHTML='<h2>Vision First — screening result</h2>'+
+    '<p>'+(run.code?'Child: '+run.code+' &nbsp;·&nbsp; ':'')+'Date: '+run.date.toLocaleDateString('en-GB')+'</p>'+
+    '<p>Right eye: <b>'+plain(r.bR)+'</b> &nbsp;·&nbsp; Left eye: <b>'+plain(r.bL)+'</b></p>'+
+    '<p style="font-size:15pt"><b>'+(r.v.pass?'Passed the screening.':'Please take your child to an optometrist for a full eye test.')+'</b></p>'+
+    '<p>'+r.v.why+'</p>'+
+    '<p style="font-size:10pt;margin-top:8mm">This was a screening game, not an eye examination. If your child has headaches, squints, or finds it hard to see the board, please visit an optometrist even if they passed.</p>'+
+    '<p style="font-size:9pt;color:#555">Vision First Kids · created by Abbas Mustafa Kapasi and Team Vision First, Indian School Bousher, Muscat</p>';
+}
+function printAs(kind){ document.body.setAttribute('data-print',kind); window.print(); setTimeout(function(){ document.body.removeAttribute('data-print'); },500); }
+$('printSlip').onclick=function(){ printAs('slip'); };
+$('printCert').onclick=function(){ printAs('cert'); };
+function buildCert(){
+  var t=T();
+  $('cert').innerHTML='<div class="frame" dir="'+t.dir+'"><div style="max-width:60mm;margin:auto">'+owl({medal:true,still:true})+'</div>'+
+    '<h1 style="font-size:28pt;margin:6mm 0 2mm">'+t.certT+'</h1>'+
+    '<p style="font-size:15pt">'+(run.code?'<b>'+run.code.replace(/[<>&]/g,'')+'</b><br>':'')+t.certB+'</p>'+
+    '<p style="font-size:30pt;margin:4mm 0">⭐⭐⭐⭐⭐</p>'+
+    '<p style="font-size:11pt">'+run.date.toLocaleDateString('en-GB')+' · Vision First Kids · created by Abbas Mustafa Kapasi</p></div>';
+}
+function eyeTxt(b){ return b<0?'<6/36':'6/'+LINES[b]; }
+function renderSession(){
+  var n=session.length, p=session.filter(function(x){return x.pass;}).length;
+  $('sessSum').innerHTML='<span>'+n+' tested</span><span style="background:#d9f7ea">'+p+' pass</span><span style="background:#ffe0dc">'+(n-p)+' refer</span>';
+  $('sessTable').innerHTML = n ? '<tr><th>#</th><th>Child code</th><th>Right</th><th>Left</th><th>Result</th></tr>'+session.map(function(x,i){
+    return '<tr><td>'+(i+1)+'</td><td>'+x.code.replace(/[<>&]/g,'')+'</td><td>'+eyeTxt(x.bR).replace('<','&lt;')+'</td><td>'+eyeTxt(x.bL).replace('<','&lt;')+'</td><td class="'+(x.pass?'tagp':'tagr')+'">'+(x.pass?'Pass':'Refer')+'</td></tr>';
+  }).join('') : '<tr><td class="muted">No children tested yet.</td></tr>';
+  $('sessCount').textContent=n;
+}
+$('copyAll').onclick=function(){
+  var text=['Code\tDate\tDistance\tRight\tLeft\tPass line\tResult'].concat(session.map(function(x){
+    return [x.code,x.date.toISOString().slice(0,10),(x.dist/1000)+'m',eyeTxt(x.bR),eyeTxt(x.bL),'6/'+x.passLine,x.pass?'Pass':'Refer'].join('\t'); })).join('\n');
+  try{ navigator.clipboard.writeText(text).then(function(){ alertMsg('Copied '+session.length+' row(s) — paste into a spreadsheet.'); },function(){ prompt('Copy this:',text); }); }catch(e){ prompt('Copy this:',text); }
+};
+function alertMsg(m){ $('copyMsg').textContent=m; }
+$('clearSess').onclick=function(){ if(confirm('Clear the list of children tested in this session?')){ session=[]; renderSession(); } };
+$('copyRes').onclick=function(){
+  var r=run.result, plain=function(b){ return b<0?'<6/36':'6/'+LINES[b]; };
+  var text=[run.code||'', run.date.toISOString().slice(0,10), (S.dist/1000)+'m', plain(r.bR), plain(r.bL), r.v.pass?'Pass':'Refer'].join('\t');
+  var done=function(){ $('copyMsg').textContent='Copied: '+text.replace(/\t/g,' · '); };
+  try{ navigator.clipboard.writeText(text).then(done,function(){ prompt('Copy this:',text); }); }catch(e){ prompt('Copy this:',text); }
+};
+$('nextChild').onclick=function(){ run=null; $('childCode').value=''; goWelcome(); };
+
+/* ---------- start ---------- */
+load();
+Array.prototype.forEach.call(document.querySelectorAll('input[name=dist]'),function(r){ r.checked = (+r.value===S.dist); });
+Array.prototype.forEach.call(document.querySelectorAll('input[name=pass]'),function(r){ r.checked = (+r.value===S.pass); });
+$('orderSel').value=S.order; $('crowdChk').checked=S.crowd; $('soundChk').checked=S.sound; $('voiceChk').checked=S.voice;
+Array.prototype.forEach.call(document.querySelectorAll('input[name=lang]'),function(r){ r.checked = (r.value===S.lang); });
+setTab(S.method==='ruler'?'ruler':'card');
+if(S.ppm && Math.abs((window.devicePixelRatio||1)-S.dpr)<0.01){
+  calibrated=true; $('calMsg').innerHTML='<span class="okmsg">✓ Using the screen size saved last time on this screen.</span> Check the ring below, or redo step 2.';
+  $('cardSlider').value=Math.round(S.ppm*85.6);
+}
+drawCardBox(); refreshSetup();
+})();
+</script>
+</body>
+</html>

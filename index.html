@@ -83,8 +83,24 @@
 
   <header>
     <h1>Vision First — screen calibration</h1>
-    <span class="stage">v0.3.1 · right eye first · 6-line screening chart (6/36 to 6/6)</span>
+    <span class="stage">v0.4 · 6 m or 3 m · right eye first · 6-line screening chart (6/36 to 6/6)</span>
   </header>
+
+  <!-- STEP 1 -->
+  <section class="step" id="step0">
+    <h2>Choose the testing distance</h2>
+    <p>Use 6 metres if the room allows it. Use 3 metres when the room is small or the furniture cannot be moved. At 3 m every ring is drawn exactly half the size, so the results (6/6, 6/9, 6/12 …) mean the same thing at either distance. Measure from the screen to the children's eyes with a tape, not by counting steps.</p>
+    <div class="row">
+      <div>
+        <label for="distSel">Testing distance</label>
+        <select id="distSel" style="font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--rule)">
+          <option value="6000">6 metres (standard)</option>
+          <option value="3000">3 metres (smaller rooms)</option>
+        </select>
+      </div>
+    </div>
+    <p id="distNote" style="margin-top:12px;font-weight:600">Children sit or stand at 6 metres from the screen.</p>
+  </section>
 
   <!-- STEP 1 -->
   <section class="step" id="step1">
@@ -115,7 +131,7 @@
   <!-- STEP 2 -->
   <section class="step hidden" id="step2">
     <h2>Verify against a known ring</h2>
-    <p>This is the 6/60 Landolt C — the biggest ring we ever draw. It is only used for the practice ring, to check the calibration. The screening chart itself starts at 6/36. Its outer diameter is five units, the ring is one unit thick and the gap is one unit wide. At six metres the outer diameter must measure 87.3&nbsp;mm, top to bottom. Measure it. If it is within about a millimetre, the calibration holds and the chart can be trusted.</p>
+    <p>This is the 6/60 Landolt C — the biggest ring we ever draw. It is only used for the practice ring, to check the calibration. The screening chart itself starts at 6/36. Its outer diameter is five units, the ring is one unit thick and the gap is one unit wide. At <span id="distWords">six metres</span> the outer diameter must measure <span id="targetWords">87.3</span>&nbsp;mm, top to bottom. Measure it. If it is within about a millimetre, the calibration holds and the chart can be trusted.</p>
 
     <div class="verify">
       <svg id="bigE" viewBox="0 0 5 5" role="img" aria-label="Landolt C optotype, gap facing right">
@@ -172,9 +188,23 @@
     </div>
   </section>
 
+  <section class="step" id="colourStation">
+    <h2>Colour station (on a laptop, not the panel)</h2>
+    <p>The colour test runs on a laptop beside the panel, one child at a time, while the others wait or do the chart. No answer sheet or marking is needed.</p>
+    <ol style="list-style:decimal;padding-left:22px">
+      <li>Brightness full; night mode, blue-light filter and True Tone off. No glare on the screen.</li>
+      <li>Open the colour test and type the child's code (no names).</li>
+      <li>Choose Colour Spots, then Numbers. Child sits 50–70 cm away, both eyes open, clear glasses on, no tinted lenses.</li>
+      <li>The helper does not hint. When finished, press <b>Next child</b>.</li>
+      <li>At the end, open Session results and press <b>Copy all rows</b> <b>before closing or reloading the page</b>, then paste into a spreadsheet.</li>
+    </ol>
+    <p><a href="kids.html#colour" target="_blank" rel="noopener"><b>Open the colour test ▶</b></a></p>
+    <p>Trial test, not yet validated. It screens for red-green colour vision only and is not a diagnosis.</p>
+  </section>
+
   <footer>
     Calibration is held for this session only. Recalibrate when you move to a different panel.<br>
-    <b>New:</b> <a href="kids.html">Vision First Kids — the Magic Ring game</a> (one child at a time, no paper, English &amp; Arabic) · <a href="marker.html">Marker Mode</a><br>
+    <b>New:</b> <a href="kids.html">Vision First Kids — the Magic Ring game</a> and Colour Spots (one child at a time, no paper, English &amp; Arabic) · <a href="marker.html">Marker Mode</a><br>
     Created by <b>Abbas Mustafa Kapasi</b> · Team Vision First (Aayush, Dhanush, Madhav), Indian School Bousher, Muscat
   </footer>
 </div>
@@ -186,6 +216,17 @@
   // Optotype geometry: outer size = distance(mm) x tan(5') x (denominator / 6). Landolt C gap = 1/5 of that.
   var ARCMIN5 = Math.tan((5 / 60) * Math.PI / 180); // tan(5 arc-minutes), exact
   var DISTANCE_MM = 6000;
+  var distSel = document.getElementById('distSel');
+  function distLabel(){ return DISTANCE_MM === 3000 ? '3 m' : '6 m'; }
+  function setDistance(mm){
+    DISTANCE_MM = mm;
+    document.getElementById('distWords').textContent = mm === 3000 ? 'three metres' : 'six metres';
+    document.getElementById('targetWords').textContent = heightFor(60).toFixed(1);
+    document.getElementById('distNote').textContent = 'Children sit or stand at ' + (mm === 3000 ? '3' : '6') + ' metres from the screen.';
+    try { localStorage.setItem('vfDistance', String(mm)); } catch(e) {}
+    if (scale) { applyCalibration(true); }
+    clearChart();
+  }
   var LINES = [60, 36, 24, 18, 12, 9, 6];
 
   // Screening chart: 6 lines (6/36 down to 6/6), 4 rings each. Weak students start at 6/36; the pass line is set on the Settings tab of VF_DATA.
@@ -239,7 +280,7 @@
     return DISTANCE_MM * ARCMIN5 * (denominator / 6);
   }
 
-  function applyCalibration(){
+  function applyCalibration(quiet){
     var v = parseFloat(measured.value);
 
     if (!v || v <= 0) {
@@ -264,7 +305,7 @@
     var declared = target * scale;
     bigE.style.height = declared + 'mm';
     bigE.style.width  = declared + 'mm';
-    eCaption.textContent = 'Target outer diameter 87.3 mm · declared to browser as ' + declared.toFixed(1) + ' mm';
+    eCaption.textContent = 'Target outer diameter ' + target.toFixed(1) + ' mm at ' + distLabel() + ' · declared to browser as ' + declared.toFixed(1) + ' mm';
 
     sizeTable.innerHTML = '';
     LINES.forEach(function(d){
@@ -278,7 +319,7 @@
 
     step2.classList.remove('hidden');
     step3.classList.remove('hidden');
-    step2.scrollIntoView({behavior:'smooth', block:'start'});
+    if (!quiet) step2.scrollIntoView({behavior:'smooth', block:'start'});
   }
 
   function reset(){
@@ -291,10 +332,10 @@
     measured.focus();
   }
 
-  applyBtn.addEventListener('click', applyCalibration);
+  applyBtn.addEventListener('click', function(){ applyCalibration(false); });
   resetBtn.addEventListener('click', reset);
   measured.addEventListener('keydown', function(e){
-    if (e.key === 'Enter') applyCalibration();
+    if (e.key === 'Enter') applyCalibration(false);
   });
 
   // ---- Screening chart (step 3) ----
@@ -319,7 +360,7 @@
   function showPractice(){
     if (!scale) { alert('Calibrate the screen first (Step 1).'); return; }
     rowShape.textContent = '★';
-    lineCaption.textContent = 'Practice ring (not scored)';
+    lineCaption.textContent = 'Practice ring (not scored) · ' + distLabel();
     ringRow.innerHTML = ringSVG('right', heightFor(60) * scale);
   }
 
@@ -331,7 +372,7 @@
     var targetMm = heightFor(denom) * scale;
 
     rowShape.textContent = SHAPES[lineIndex];
-    lineCaption.textContent = eyeName() + ' · Sequence ' + seqSelect.value + ' · Line ' + (lineIndex + 1) + ' · 6/' + denom;
+    lineCaption.textContent = eyeName() + ' · ' + distLabel() + ' · Sequence ' + seqSelect.value + ' · Line ' + (lineIndex + 1) + ' · 6/' + denom;
     lineCaption.style.color = leftEye ? '#0033dd' : '#d40000';
     ringRow.innerHTML = dirs.map(function(d){ return ringSVG(d, targetMm); }).join('');
   }
@@ -350,6 +391,10 @@
     eyeToggle.style.background = col; eyeToggle.style.borderColor = col;
     clearChart();
   });
+
+  distSel.addEventListener('change', function(){ setDistance(parseInt(distSel.value, 10)); });
+  try { var savedD = localStorage.getItem('vfDistance'); if (savedD === '3000') { distSel.value = '3000'; } } catch(e) {}
+  setDistance(parseInt(distSel.value, 10));
 })();
 </script>
 </body>

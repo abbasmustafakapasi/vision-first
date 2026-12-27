@@ -293,7 +293,7 @@ body.quiet .floaty{display:none}
           <button type="button" class="buddy" data-b="pink" style="background:#ff6fb0" aria-label="Pink"></button>
         </div>
         <div class="row" style="margin-top:16px"><button class="btn big coral" id="toPractice" type="button"></button><button class="btn big grape" id="toColour" type="button"></button><button class="speakbtn" type="button" data-say="welcome" aria-label="Hear it again">🔊</button></div></div>
-        <p class="small muted" style="margin-top:14px">Grown-up: child code (optional, no names) <input type="text" id="childCode" maxlength="16" placeholder="e.g. 3B-07" style="width:130px"> · <a href="#" id="toSession">Session results (<span id="sessCount">0</span>)</a> · <a href="#" id="toSetup1">Set-up</a></p>
+        <p class="small muted" style="margin-top:14px">Grown-up: name or code (optional; at school, use a code) <input type="text" id="childCode" maxlength="30" autocomplete="off" placeholder="e.g. Sara or 3B-07" style="width:180px"> · <a href="#" id="toSession">Session results (<span id="sessCount">0</span>)</a> · <a href="#" id="toSetup1">Set-up</a></p>
       </div>
       <div><div class="row" style="justify-content:center;margin-bottom:8px">
         <button type="button" class="speakbtn langbtn" data-l="en">English</button>
@@ -414,7 +414,7 @@ body.quiet .floaty{display:none}
         <div class="sumrow" id="sessSum"></div>
         <div style="overflow-x:auto"><table class="sesstable" id="sessTable"></table></div>
         <div class="row" style="margin-top:8px"><button class="btn ghost" id="copyAll" type="button">📋 Copy all rows</button><button class="btn ghost" id="clearSess" type="button">Clear list</button><button class="btn coral" id="sessBack" type="button">◀ Back to the game</button></div>
-        <p class="small muted">Kept only on this screen until the page is closed. Use child codes, not names.</p>
+        <p class="small muted">Kept only on this screen until the page is closed. At school, use codes, not names.</p>
       </div>
   </section>
 
@@ -779,19 +779,28 @@ function makeDirs(){
 }
 function newRun(){
   var dirs = S.order==='R' ? {R:makeDirs(), L:makeDirs()} : {R:SEQ[S.order].R.slice(), L:SEQ[S.order].L.slice()};
-  run={eye:'R', dirs:dirs, resp:{R:[],L:[]}, code:($('childCode').value||'').trim(), date:new Date(), busy:false};
+  run={eye:'R', dirs:dirs, resp:{R:[],L:[]}, extra:{R:{},L:{}}, code:($('childCode').value||'').trim(), date:new Date(), busy:false};
 }
-/* Work out where we are from the answers so far (makes Undo simple). A line is read with 3 of 4 correct;
-   it stops early once the outcome is certain (3 right, or 2 wrong). */
+/* Work out where we are from the answers so far (makes Undo simple). A line is read with 3 of 4 correct.
+   After 2 wrong the test quietly goes back to the line one size bigger (2 correct needed), then tries the smaller
+   line once more (4 of 5 correct needed), so that a slip or a wrong tap is not counted as weak sight. */
 function progress(eye){
-  var r=run.resp[eye], line=0, k=0, c=0, w=0;
+  var r=run.resp[eye], line=0, mode='main', k=0, c=0, w=0, checks=[], next=function(m){ mode=m; k=0; c=0; w=0; };
   for(var i=0;i<r.length;i++){
     if(r[i].ok) c++; else w++; k++;
-    if(c>=3){ line++; k=0; c=0; w=0; if(line>=LINES.length) return {done:true,best:LINES.length-1}; }
-    else if(w>=2){ return {done:true,best:line-1}; }
+    if(mode==='main'){ if(c>=3){ line++; next('main'); } else if(w>=2) next(line?'back':'retry'); }
+    else if(mode==='back'){ if(c>=2) next('retry'); else if(w>=2){ checks.push([line-1,false]); return {done:true,best:line-2,checks:checks}; } }
+    else { if(c>=4){ checks.push([line,true]); line++; next('main'); } else if(w>=2){ checks.push([line,false]); return {done:true,best:line-1,checks:checks}; } }
+    if(line>=LINES.length) return {done:true,best:LINES.length-1,checks:checks};
   }
-  return {done:false,line:line,k:k,best:line-1};
+  return {done:false,line:line,show:mode==='back'?line-1:line,mode:mode,k:k,best:line-1,checks:checks};
 }
+function extraDir(eye){   // random ring for a double-check; kept, so Undo shows the same ring again
+  var r=run.resp[eye], n=r.length, x=run.extra[eye], d;
+  if(!x[n]){ do{ d=DIRS[Math.floor(Math.random()*4)]; }while(n>1&&r[n-1].dir===d&&r[n-2].dir===d); x[n]=d; }
+  return x[n];
+}
+function checkTxt(eye){ return progress(eye).checks.map(function(c){ return (eye==='R'?'right':'left')+' 6/'+LINES[c[0]]+(c[1]?' (read)':' (not read)'); }); }
 function showCover(eye){
   run.eye=eye;
   var t=T(); setKidDir();
@@ -809,13 +818,13 @@ $('startEye').onclick=function(){ show('test'); drawRing(); };
 function drawRing(){
   var p=progress(run.eye);
   if(p.done){ return eyeFinished(); }
-  var idx=p.line*4+p.k, dir=run.dirs[run.eye][idx];
-  var px=ringMm(LINES[p.line])*S.ppm;
+  var dir=p.mode==='main'?run.dirs[run.eye][p.line*4+p.k]:extraDir(run.eye);
+  var px=ringMm(LINES[p.show])*S.ppm;
   $('field').innerHTML=ringSVG(dir, px, S.crowd);
   var tag=$('testEye');
   tag.querySelector('i').style.background = run.eye==='R' ? 'var(--red)' : 'var(--blue)';
   tag.querySelector('span').textContent = (run.eye==='R'?'Right':'Left')+' eye';
-  $('testProg').textContent='Line '+(p.line+1)+' of '+LINES.length+' · ring '+(p.k+1);
+  $('testProg').textContent='Ring '+(run.resp[run.eye].length+1);
   run.current=dir;
 }
 function answer(a){
@@ -877,7 +886,7 @@ function finish(){
   $('resR').innerHTML=lineLabel(bR); $('resL').innerHTML=lineLabel(bL);
   var vd=$('verdict'); vd.textContent= v.pass ? '✓ Pass' : 'Refer to an optometrist'; vd.className='verdict '+(v.pass?'pass':'refer');
   $('verdictWhy').textContent=v.why;
-  $('resMeta').textContent=(run.code?'Child '+run.code+' · ':'')+run.date.toLocaleDateString('en-GB')+' · '+(S.dist/1000)+' m · pass line 6/'+LINES[S.pass]+' · '+(S.order==='R'?'shuffled rings':'sequence '+S.order)+(S.crowd?' · crowding box on':'');
+  $('resMeta').textContent=(run.code?'Child '+run.code+' · ':'')+run.date.toLocaleDateString('en-GB')+' · '+(S.dist/1000)+' m · pass line 6/'+LINES[S.pass]+' · '+(S.order==='R'?'shuffled rings':'sequence '+S.order)+(S.crowd?' · crowding box on':'')+(function(c){ return c.length?' · double-checked: '+c.join(', '):''; })(checkTxt('R').concat(checkTxt('L')));
   $('copyMsg').textContent='';
   buildCert(); showStickers(); setTimeout(confetti,200);
   record('rings',{date:run.date, dist:S.dist, bR:bR, bL:bL, pass:v.pass, passLine:LINES[S.pass], why:v.why});
@@ -945,7 +954,7 @@ function renderSession(){
   var cnt=function(k){ return C.filter(function(x){return x.colour.res===k;}).length; }, p=R.filter(function(x){return x.rings.pass;}).length;
   $('sessSum').innerHTML='<span>'+n+' tested</span>'+(R.length?'<span style="background:#d9f7ea">Rings: '+p+' pass</span><span style="background:#ffe0dc">Rings: '+(R.length-p)+' refer</span>':'')+
     (C.length?'<span>Colour: '+cnt('ok')+' normal · '+cnt('repeat')+' repeat · '+cnt('refer')+' refer'+(cnt('invalid')?' · '+cnt('invalid')+' not valid':'')+'</span>':'');
-  $('sessTable').innerHTML = n ? '<tr><th>#</th><th>Child code</th><th>Right</th><th>Left</th><th>Rings</th><th>Colour</th></tr>'+session.map(function(x,i){
+  $('sessTable').innerHTML = n ? '<tr><th>#</th><th>Name or code</th><th>Right</th><th>Left</th><th>Rings</th><th>Colour</th></tr>'+session.map(function(x,i){
     var g=x.rings, c=x.colour, e=function(b){ return eyeTxt(b).replace('<','&lt;'); };
     return '<tr><td>'+(i+1)+'</td><td>'+x.code+'</td><td>'+(g?e(g.bR):'—')+'</td><td>'+(g?e(g.bL):'—')+'</td>'+
       (g?'<td class="'+(g.pass?'tagp':'tagr')+'">'+(g.pass?'Pass':'Refer')+'</td>':'<td>—</td>')+
@@ -954,7 +963,7 @@ function renderSession(){
   $('sessCount').textContent=n;
 }
 $('copyAll').onclick=function(){
-  var text=['Code\tDate\tDistance\tRight\tLeft\tPass line\tRings result\tColour test\tColour score\tSlow answers (over 5 s)\tColour result'].concat(session.map(function(x){
+  var text=['Name or code\tDate\tDistance\tRight\tLeft\tPass line\tRings result\tColour test\tColour score\tSlow answers (over 5 s)\tColour result'].concat(session.map(function(x){
     var g=x.rings, c=x.colour;
     return [x.code,(g||c).date.toISOString().slice(0,10)].concat(g?[(g.dist/1000)+'m',eyeTxt(g.bR),eyeTxt(g.bL),'6/'+g.passLine,g.pass?'Pass':'Refer']:['','','','',''],
       c?[c.set==='num'?'Numbers':'Shapes',c.n+' of '+c.tot,c.slow,CSHORT[c.res]]:['','','','']).join('\t'); })).join('\n');

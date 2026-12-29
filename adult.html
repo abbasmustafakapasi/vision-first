@@ -88,14 +88,21 @@ fieldset{border:1px solid var(--line);border-radius:12px;padding:16px 20px 20px;
 legend{font-weight:700;padding:0 8px;font-size:1.15rem}
 fieldset label{display:inline-flex;gap:8px;align-items:center;margin-inline-end:22px;min-height:44px}
 fieldset input[type=radio]{width:20px;height:20px;accent-color:var(--acc)}
-fieldset input[type=text],fieldset input[type=number],fieldset input[type=password]{border:2px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px}
+fieldset input[type=text],fieldset input[type=number],fieldset input[type=password]{max-width:100%;border:2px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px}
 input[type=range]{width:100%;accent-color:var(--acc);height:36px}
 #card{border:3px dashed var(--acc);background:var(--soft);border-radius:10px;display:grid;place-items:center;font-weight:600}
 #bar{height:22px;background:var(--ink)}
 .tablebox{overflow:auto;margin-block:16px}
 #recT{border-collapse:collapse;font-size:15px;white-space:nowrap;width:100%}
 #recT th,#recT td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start}
-.namein{margin-top:18px;width:min(100%,620px);font-size:1.6rem;padding:14px 18px;border:2px solid var(--ink);border-radius:10px;font-weight:600}
+.flds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;max-width:860px}
+.fld:first-child{grid-column:1/-1}
+.fld span{display:block;font-size:1.15rem;font-weight:600;margin-bottom:6px}
+.fld input{width:100%;font-size:1.4rem;padding:12px 16px;border:2px solid var(--ink);border-radius:10px}
+.cons{display:flex;gap:14px;align-items:flex-start;margin-top:20px;font-size:1.15rem;max-width:860px;min-height:44px}
+.cons input{width:28px;height:28px;flex:none;accent-color:var(--acc);margin:0}
+#dErr{margin-top:14px;font-size:1.1rem;max-width:860px}
+@media (max-width:760px){.flds{grid-template-columns:1fr}}
 #idle{position:fixed;inset:0;background:rgba(16,48,63,.88);display:grid;place-items:center;z-index:9;color:#fff;text-align:center;padding:24px}
 @media (max-width:760px){.two{grid-template-columns:1fr}.two svg{max-height:26vh}.cwrap{grid-template-columns:1fr}header{padding:10px 16px;flex-wrap:wrap}#steps li:not(.now){display:none}footer{flex-direction:column;align-items:flex-start;gap:4px}}
 @media print{header #steps,footer,.noprint,#idle{display:none!important}body{display:block}.scr{padding:10mm;overflow:visible}.tag{border:1px solid #000}}
@@ -146,18 +153,21 @@ input[type=range]{width:100%;accent-color:var(--acc);height:36px}
     <p class="note">Measure with a tape and mark the floor. Place the screen at eye height, away from glare.</p></fieldset>
   <fieldset><legend>2. How will people answer from there?</legend>
     <label><input type="radio" name="dev" value="key">Wireless keyboard (arrow keys)</label><label><input type="radio" name="dev" value="pad">Wireless number pad (8, 4, 6, 2)</label><label><input type="radio" name="dev" value="mouse">Wireless mouse</label>
-    <p class="note">The person stands away from the screen, so they need something wireless to answer without a helper.</p></fieldset>
+    <p class="note">The person stands away from the screen, so they need something wireless to answer without a helper. They also type their name and WhatsApp number at the start, so keep a full keyboard at the screen.</p></fieldset>
   <fieldset><legend>3. Measure this screen</legend>
     <label><input type="radio" name="how" value="card">Bank card</label><label><input type="radio" name="how" value="tape">Ruler or tape</label>
-    <div id="hCard"><p>Hold any bank card flat on the screen. Move the slider until the box is exactly as wide as the card.</p><div id="card" style="margin:12px 0">card</div><input type="range" id="cardS" min="150" max="900" step="0.5" aria-label="Card width"></div>
-    <div id="hTape"><p>Measure the dark bar with a ruler, then type its length.</p><div id="bar" style="margin:12px 0;width:400px"></div><label>Length in mm <input type="number" id="barMm" min="20" max="1200" step="0.5" style="width:120px"></label></div>
-    <p id="chk" style="margin-top:14px;font-weight:600"></p><div id="chkRing" style="margin-top:8px"></div></fieldset>
+    <div id="hCard"><p>Hold any bank card flat on the screen. Move the slider until the box is exactly as wide as the card.</p><div id="card" style="margin:12px 0">card</div><div class="row" style="flex-wrap:nowrap"><button class="btn sm" id="cardM" type="button" aria-label="Slightly smaller">−</button><input type="range" id="cardS" min="15" max="900" step="0.5" aria-label="Card width"><button class="btn sm" id="cardP" type="button" aria-label="Slightly bigger">+</button></div><p class="note">Use − and + for the last small steps. On a TV or projector the box can be very small, so “Ruler or tape” is more exact there.</p></div>
+    <div id="hTape"><p>Measure the dark bar with a ruler, then type its length.</p><div id="bar" style="margin:12px 0;width:400px"></div><label>Length in mm <input type="number" id="barMm" min="20" max="5000" step="0.5" style="width:120px"></label></div>
+    <p id="chk" style="margin-top:14px;font-weight:600"></p><div id="chkRing" style="margin-top:8px"></div><p class="alert" id="chkW" hidden style="margin-top:12px"></p></fieldset>
   <fieldset><legend>4. Pass line for each eye</legend>
     <label><input type="radio" name="pass" value="5">6/6</label><label><input type="radio" name="pass" value="4">6/9</label><label><input type="radio" name="pass" value="3">6/12</label>
     <p class="note">The optometrist decides this. Anyone below the line, or with two or more lines of difference between the eyes, is asked to see the optometrist.</p></fieldset>
   <fieldset><legend>5. Optional</legend>
     <label>Name at the top <input type="text" id="camp" maxlength="40" placeholder="e.g. camp or shop name"></label>
     <label>Staff PIN <input type="password" id="pin" maxlength="8" inputmode="numeric" style="width:130px" autocomplete="off"></label>
+    <label>Station letter <input type="text" id="stn" maxlength="2" style="width:80px" placeholder="A"></label>
+    <p class="note">Using two or more laptops? Give each one a different letter, so the numbers are A001, B001 and so on.</p>
+    <label><input type="checkbox" id="bak" style="width:20px;height:20px"> Save a backup file in Downloads after every 10 people</label>
     <p class="note">The PIN keeps visitors out of this page and the results list. It is a simple lock, not strong security.</p></fieldset>
   <p class="alert" id="setErr" hidden style="margin-bottom:14px"></p>
   <div class="row"><button class="btn pri" id="setSave">Save and open for visitors</button><button class="btn" id="toRec">Results list</button><button class="link" id="setBack">Back</button></div>
@@ -166,9 +176,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:36px}
 <section class="scr" id="sRec" hidden><div>
   <h1 style="font-size:2.2rem;margin-bottom:8px">Results list</h1>
   <p id="recN"></p><div class="tablebox"><table id="recT"></table></div>
-  <div class="row"><button class="btn pri sm" id="recCsv">Download for Excel</button><button class="btn sm" id="recCopy">Copy all rows</button><button class="btn sm" id="recDel">Delete all results</button><button class="link" id="recBack">Back to set-up</button></div>
+  <div class="row"><button class="btn pri sm" id="recCsv">Download for Excel</button><button class="btn sm" id="recCopy">Copy all rows</button><button class="btn sm" id="recDel">Delete all results</button><button class="btn sm" id="recUndo" hidden>Undo delete</button><button class="link" id="recBack">Back to set-up</button></div>
   <p class="note" id="recMsg" aria-live="polite" style="margin-top:12px"></p>
-  <p class="note" style="margin-top:12px">Results, and any names people chose to give, stay only on this computer. Set a staff PIN so visitors cannot open this list. Clearing the browser data also clears them, so download the list at the end of each day.</p>
+  <p class="note" style="margin-top:12px">This list is saved only in this browser on this computer. It stays after a reload, after closing the browser and after a shutdown. It is lost if someone clears the browsing data or uses a private window, so download it at the end of each day. It holds names, contacts and eye results, so set a staff PIN and keep the files private.</p>
 </div></section>
 </main>
 <footer id="foot"><span>Screening only, not a diagnosis. Created by Abbas Mustafa Kapasi and Team Vision First (Aayush, Dhanush, Madhav), Indian School Bousher, Muscat.</span><button class="link" id="staff">Staff</button></footer>
@@ -186,7 +196,7 @@ var TAN5=Math.tan(5/60*Math.PI/180), LINES=[36,24,18,12,9,6], DIRS=['right','dow
 var C='M48.99 10A50 50 0 1 1 48.99-10L28.28-10A30 30 0 1 0 28.28 10Z';
 function get(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v===null?d:v; }catch(e){ return d; } }
 function put(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
-var S=Object.assign({dist:3000,dev:'key',how:'card',ppm:null,dpr:1,pass:5,camp:'',pin:''},get('vfAdultSetup',{})), recs=get('vfAdultResults',[]), nextNo=get('vfAdultNext',1);
+var S=Object.assign({dist:3000,dev:'key',how:'card',ppm:null,dpr:1,pass:5,camp:'',pin:'',st:'',bak:true},get('vfAdultSetup',{})), recs=get('vfAdultResults',[]), nextNo=get('vfAdultNext',1);
 var P=null, cur='sHome', shownAt=0, lang='en';
 
 var TX={
@@ -195,7 +205,8 @@ en:{dir:'ltr',steps:['Questions','Right eye','Left eye','Colour','Result'],
  st:'Please tell the staff now',stb:'These can need care quickly. Speak to the optometrist before doing this check.',told:'I have told them. Continue',stop:'Stop here',
  q2:'Do you wear glasses or contact lenses to see far away?',q2o:['Yes, I am wearing them now','Yes, but I do not have them here','No'],
  q3:'How old are you?',q3o:['Under 40','40 to 59','60 or over'],
- nm:'What is your name?',nmB:'This is optional. You can leave it empty and press Enter.',
+ dt:'Your details',dN:'Enter your full name (required)',dP:'WhatsApp number (optional)',dE:'Email (optional)',dC:'I agree that the staff may keep my details and results, and contact me about them.',
+ eN:'Please enter your full name.',eP:'Please check the WhatsApp number. Outside Oman, start with + and the country code.',eE:'Please check the email address.',eC:'Please tick the box to agree. If you do not agree, please speak to the staff.',
  stH:'Stand on the {m} metre line',stB:{key:'Take the keyboard with you. Face the screen.',pad:'Take the number pad with you. Face the screen.',mouse:'Take the mouse with you, and something flat to use it on. Face the screen.'},
  glasses:'Keep your distance glasses on.',go:{key:'Press Enter when ready',pad:'Press Enter when ready',mouse:'Click here when ready'},
  prH:'Find the gap in the ring',prB:{key:'Press the arrow key that points the same way as the gap.<br><br>Cannot tell? Press the space bar.',pad:'Press the number on the same side as the gap:<br>8 up, 2 down, 4 left, 6 right.<br><br>Cannot tell? Press 0.',mouse:'Click the arrow that points the same way as the gap.<br><br>Cannot tell? Click “Not sure”.'},
@@ -216,7 +227,8 @@ ar:{dir:'rtl',steps:['أسئلة','العين اليمنى','العين اليس
  st:'يرجى إبلاغ الموظفين الآن',stb:'قد تحتاج هذه الأعراض إلى رعاية سريعة. تحدث إلى أخصائي البصريات قبل إجراء هذا الفحص.',told:'أبلغتهم. متابعة',stop:'التوقف هنا',
  q2:'هل تستخدم نظارة أو عدسات لاصقة لرؤية الأشياء البعيدة؟',q2o:['نعم، وأرتديها الآن','نعم، لكنها ليست معي','لا'],
  q3:'كم عمرك؟',q3o:['أقل من 40','من 40 إلى 59','60 أو أكثر'],
- nm:'ما اسمك؟',nmB:'هذا اختياري. يمكنك تركه فارغًا والضغط على Enter.',
+ dt:'بياناتك',dN:'أدخل اسمك الكامل (مطلوب)',dP:'رقم الواتساب (اختياري)',dE:'البريد الإلكتروني (اختياري)',dC:'أوافق على أن يحتفظ الموظفون ببياناتي ونتائجي وأن يتواصلوا معي بشأنها.',
+ eN:'يرجى إدخال اسمك الكامل.',eP:'يرجى التحقق من رقم الواتساب. خارج عُمان، ابدأ بعلامة + ورمز الدولة.',eE:'يرجى التحقق من البريد الإلكتروني.',eC:'يرجى وضع علامة في المربع للموافقة. إذا كنت لا توافق، يرجى التحدث إلى الموظفين.',
  stH:'قف على خط {m} أمتار',stB:{key:'خذ لوحة المفاتيح معك وقف مواجهًا للشاشة.',pad:'خذ لوحة الأرقام معك وقف مواجهًا للشاشة.',mouse:'خذ الفأرة معك وسطحًا مستويًا لاستخدامها، وقف مواجهًا للشاشة.'},
  glasses:'أبقِ نظارة المسافات على عينيك.',go:{key:'اضغط Enter عندما تكون جاهزًا',pad:'اضغط Enter عندما تكون جاهزًا',mouse:'انقر هنا عندما تكون جاهزًا'},
  prH:'ابحث عن الفتحة في الحلقة',prB:{key:'اضغط مفتاح السهم الذي يشير إلى جهة الفتحة نفسها.<br><br>لا تستطيع التحديد؟ اضغط مفتاح المسافة.',pad:'اضغط الرقم الموجود في جهة الفتحة:<br>8 أعلى، 2 أسفل، 4 يسار، 6 يمين.<br><br>لا تستطيع التحديد؟ اضغط 0.',mouse:'انقر السهم الذي يشير إلى جهة الفتحة نفسها.<br><br>لا تستطيع التحديد؟ انقر «لست متأكدًا».'},
@@ -243,9 +255,9 @@ function show(id,step){
   document.documentElement.lang=visitor?lang:'en'; document.querySelector('main').dir=visitor?t.dir:'ltr';
   $('foot').hidden=!!visitor; $('steps').hidden=!visitor; $('steps').dir=t.dir;
   if(visitor){ if(step!==undefined) P.step=step; $('steps').innerHTML=t.steps.map(function(x,i){ return '<li class="'+(i===P.step?'now':i<P.step?'did':'')+'"'+(i===P.step?' aria-current="step"':'')+'>'+x+'</li>'; }).join(''); }
-  $(id).scrollTop=0; poke();
+  $(id).scrollTop=0; draft(); poke();
 }
-function home(){ P=null; lang='en'; clearInterval(closeT); $('campName').textContent=S.camp?'· '+S.camp:''; $('needSet').hidden=ready(); show('sHome'); $('goEn').focus(); }
+function home(){ P=null; lang='en'; clearInterval(closeT); $('campName').textContent=S.camp?'· '+S.camp:''; $('needSet').hidden=ready()&&saveOk; if(!saveOk) $('needSet').textContent='Staff: this browser is not saving results. Do not use a private window. Open Staff, then Results list, and download now.'; show('sHome'); $('goEn').focus(); }
 function ready(){ return !!S.ppm&&Math.abs((window.devicePixelRatio||1)-S.dpr)<0.01; }
 function ask(h,b,opts,step){   // opts: [label, fn, primary]
   $('askH').textContent=h; $('askB').innerHTML=b||''; $('askB').hidden=!b; $('askO').innerHTML='';
@@ -268,15 +280,28 @@ function picNear(){ return '<svg viewBox="0 0 420 260" role="img" aria-label="A 
 /* ---------- visitor flow ---------- */
 function start(l){
   if(!ready()){ $('needSet').hidden=false; return; }
+  backup();
+  nextNo=get('vfAdultNext',nextNo);
   lang=l; P={no:nextNo,lang:l,t:new Date().toISOString(),step:0,eyes:{},ms:[]};
   try{ if(document.documentElement.requestFullscreen&&!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function(){}); }catch(e){}
   try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); }catch(e){}
-  q1();
+  details();
 }
 function q1(){ var t=T(); ask(t.q1,t.q1b,[[t.no,function(){P.warn='No';q2();}],[t.yes,function(){P.warn='Yes';ask(t.st,t.stb,[[t.told,q2],[t.stop,function(){save('Told to see staff');home();}]],0);}]],0); }
 function q2(){ var t=T(); ask(t.q2,'',t.q2o.map(function(x,i){ return [x,function(){ P.gl=['Wearing','Not with them','None'][i]; q3(); }]; }),0); }
-function q3(){ var t=T(); ask(t.q3,'',t.q3o.map(function(x,i){ return [x,function(){ P.age=TX.en.q3o[i]; name(); }]; }),0); }
-function name(){ var t=T(); ask(t.nm,t.nmB+'<br><input type="text" id="nameIn" maxlength="40" autocomplete="off" dir="auto" aria-label="'+t.nm+'" class="namein">',[[t.cOk,function(){ P.name=$('nameIn').value.trim().replace(/\s+/g,' '); stand(); }]],0); $('nameIn').focus(); }
+function q3(){ var t=T(); ask(t.q3,'',t.q3o.map(function(x,i){ return [x,function(){ P.age=TX.en.q3o[i]; stand(); }]; }),0); }
+/* Name is required; WhatsApp and e-mail are optional; consent is required because the results are kept with the name. */
+function details(){ var t=T(), fld=function(id,l,type,max,extra){ return '<label class="fld"><span>'+l+'</span><input id="'+id+'" type="'+type+'" maxlength="'+max+'" autocomplete="off" '+extra+'></label>'; };
+  ask(t.dt,'<div class="flds">'+fld('dName',t.dN,'text',60,'dir="auto" style="width:100%" required')+fld('dPh',t.dP,'tel',20,'dir="ltr" placeholder="9123 4567"')+fld('dEm',t.dE,'text',80,'dir="ltr" inputmode="email" autocapitalize="off" spellcheck="false"')+'</div><label class="cons"><input type="checkbox" id="dOk"><span>'+t.dC+'</span></label><p class="alert" id="dErr" role="alert" hidden></p>',[[t.cOk,function(){
+    var bad=function(id,m){ $('dErr').textContent=m; $('dErr').hidden=false; $(id).focus(); }, n=$('dName').value.trim().replace(/\s+/g,' '), ph=phone($('dPh').value), em=$('dEm').value.trim();
+    if(n.length<3||!/\p{L}/u.test(n)) return bad('dName',t.eN);
+    if(ph===null) return bad('dPh',t.eP);
+    if(em&&!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(em)) return bad('dEm',t.eE);
+    if(!$('dOk').checked) return bad('dOk',t.eC);
+    P.name=n; P.ph=ph; P.em=em; put('vfAdultNext',P.no+1); q1(); }]],0); $('dName').focus(); }
+function phone(s){   // '' = not given, null = not a valid number. 8 digits = an Oman number.
+  s=s.replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c);}); if(!s.trim()) return ''; if(/[^\d\s+().-]/.test(s)) return null;
+  var plus=/^\s*(\+|00)/.test(s), d=s.replace(/\D/g,'').replace(/^00/,''); if(!plus&&d.length===8) d='968'+d; return (d.indexOf('968')===0?d.length===11:d.length>=10&&d.length<=15)?'+'+d:null; }
 function stand(){ var t=T(); info(f(t.stH,{m:S.dist/1000}),t.stB[S.dev]+(P.gl==='Wearing'?'<br><br><b>'+t.glasses+'</b>':''),t.go[S.dev],picStand(),how,1); }
 function how(){ var t=T(); info(t.prH,t.prB[S.dev]+'<br><br>'+t.try1,t.go[S.dev],picKeys(),practice,1); }
 
@@ -338,7 +363,7 @@ function finish(){
   P.col=colourRes(K.log); var t=T(), why=reasons(), ok=!why.length, p='6/'+LINES[S.pass], line=function(b){ return f(b>=S.pass?t.lp:t.lf,{p:p}); }, d=Math.abs(P.eyes.R-P.eyes.L)>=2;
   save(ok?'No problem found':'See optometrist',why.join(', '));
   $('rTag').textContent=ok?t.ok:t.see; $('rTag').className='tag '+(ok?'ok':'see'); $('rWhat').textContent=ok?t.wOk:t.wSee;
-  $('rNoT').textContent=t.no_; $('rName').textContent=P.name||''; $('ticket').textContent=String(P.no).padStart(3,'0');
+  $('rNoT').textContent=t.no_; $('rName').textContent=P.name||''; $('ticket').textContent=tid({st:S.st,no:P.no});
   var L=function(x){return '<bdi dir="ltr">'+x+'</bdi>';};
   $('rT').innerHTML=['R','L'].map(function(e){ var b=P.eyes[e]; return '<tr><th scope="row">'+t['r'+e]+'</th><td>'+(va(b)?L(va(b)):t.less)+'</td><td>'+line(b).replace(p,L(p))+(e==='L'&&d?'<br>'+t.diff:'')+'</td></tr>'; }).join('')+'<tr><th scope="row">'+t.rC+'</th><td>'+L(P.col.n+' / '+P.col.tot)+'</td><td>'+t['c_'+P.col.res]+'</td></tr>';
   $('rNote').innerHTML=(P.gl==='Not with them'?'<b>'+t.noG+'</b> ':'')+t.note;
@@ -346,11 +371,20 @@ function finish(){
   show('sResult',4); $('rDone').focus();
   var n=90; clearInterval(closeT); $('rCount').textContent=f(t.cnt,{n:n}); closeT=setInterval(function(){ n--; $('rCount').textContent=f(t.cnt,{n:n}); if(n<=0) home(); },1000);
 }
-function save(outcome,why){ if(!P||P.saved) return; P.saved=true;
-  var ms=P.ms.slice().sort(function(a,b){return a-b;}), med=ms.length?ms[ms.length>>1]:null, notes=(P.chk||[]).slice();
+function makeRec(outcome,why){
+  var ms=P.ms.slice().sort(function(a,b){return a-b;}), med=ms.length?ms[ms.length>>1]:null, notes=(P.chk||[]).slice(), eye=function(e){ return P.eyes[e]===undefined?'':va(P.eyes[e])||'<6/36'; };
   if(med!==null&&med<450) notes.push('answers very fast'); if(P.col&&P.col.slow>=3) notes.push(P.col.slow+' slow colour answers');
-  recs.push({no:P.no,name:P.name||'',t:P.t,lang:P.lang,age:P.age||'',gl:P.gl||'',warn:P.warn||'',R:P.eyes.R===undefined?'':va(P.eyes.R)||'<6/36',L:P.eyes.L===undefined?'':va(P.eyes.L)||'<6/36',col:P.col?P.col.n+' of '+P.col.tot+(P.col.res==='invalid'?' (not valid)':''):'',out:outcome,why:why||'',notes:notes.join('; '),miss:K&&P.col?K.log.filter(function(x){return !x.ok;}).map(function(x){return x.right+'→'+(x.ans==='none'?'nothing':x.ans);}).join('; '):''});
-  nextNo++; put('vfAdultNext',nextNo); put('vfAdultResults',recs); }
+  return {no:P.no,st:S.st,name:P.name||'',ph:P.ph||'',em:P.em||'',t:P.t,lang:P.lang,age:P.age||'',gl:P.gl||'',warn:P.warn||'',R:eye('R'),L:eye('L'),col:P.col?P.col.n+' of '+P.col.tot+(P.col.res==='invalid'?' (not valid)':''):'',out:outcome,why:why||'',notes:notes.join('; '),miss:K&&P.col?K.log.filter(function(x){return !x.ok;}).map(function(x){return x.right+'→'+(x.ans==='none'?'nothing':x.ans);}).join('; '):''};
+}
+function tid(r){ return (r.st||'')+String(r.no).padStart(3,'0'); }
+function keep(r){   // read the list again first, so a second open tab cannot overwrite it
+  recs=get('vfAdultResults',recs); var i=recs.findIndex(function(x){return x.t===r.t&&x.no===r.no;}); if(i<0) recs.push(r); else recs[i]=r;
+  saveOk=put('vfAdultResults',recs); }
+var saveOk=true;
+function save(outcome,why){ if(!P||P.saved) return; if(!P.name){ P.saved=true; drop(); return; } P.saved=true; keep(makeRec(outcome,why)); drop(); }
+function draft(){ if(P&&!P.saved&&P.name) put('vfAdultDraft',makeRec('Not finished','page closed during the test')); }
+function drop(){ try{ localStorage.removeItem('vfAdultDraft'); }catch(e){} }
+function backup(){ recs=get('vfAdultResults',recs); if(!S.bak||recs.length-get('vfAdultBacked',0)<10) return; put('vfAdultBacked',recs.length); try{ csv('vision-check-backup-'+(S.st?S.st+'-':'')+new Date().toISOString().slice(0,10)+'-'+recs.length+'-people.csv'); }catch(e){} }
 
 /* ---------- input ---------- */
 document.addEventListener('keydown',function(e){
@@ -359,7 +393,7 @@ document.addEventListener('keydown',function(e){
   if(staff) return;
   if(!$('idle').hidden){ e.preventDefault(); poke(); return; }
   poke();
-  if(e.target.tagName==='INPUT'){ if(e.key==='Enter'){ e.preventDefault(); if(!e.repeat) $('askO').firstChild.click(); } return; }
+  if(e.target.tagName==='INPUT'){ if(e.key==='Enter'){ e.preventDefault(); if(!e.repeat){ var fs=['dName','dPh','dEm','dOk'], n=fs.indexOf(e.target.id); if(n>=0&&n<3) $(fs[n+1]).focus(); else $('askO').firstChild.click(); } } return; }
   var dir=({ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right','8':'up','2':'down','4':'left','6':'right'})[k];
   if(cur==='sTest'){ if(dir||k===' '||k==='0'||k==='5'){ e.preventDefault(); if(!e.repeat) answer(dir||'ns'); } else if(k==='Enter') e.preventDefault(); return; }
   if(cur==='sColour'){ if(/^\d$/.test(k)||k==='Backspace'||k==='Enter'||k===' '||k==='.'){ e.preventDefault(); if(!e.repeat) key(k==='Backspace'?'back':k==='Enter'?'ok':k===' '||k==='.'?'none':k); } return; }
@@ -387,26 +421,35 @@ $('idGo').onclick=poke;
 var D=null;
 function radios(n,v){ Array.prototype.forEach.call(document.getElementsByName(n),function(r){ r.checked=r.value===String(v); r.onchange=function(){ D[n]=n==='dev'||n==='how'?r.value:+r.value; draw(); }; }); }
 $('staff').onclick=function(){ if(S.pin){ ask('Staff PIN','<input type="password" id="pinIn" aria-label="Staff PIN" inputmode="numeric" autocomplete="off" style="font-size:2rem;padding:10px 14px;border:2px solid #10303f;border-radius:10px;width:240px"> <span id="pinNo"></span>',[['Open',function(){ if($('pinIn').value===S.pin) setup(); else { $('pinNo').textContent='Wrong PIN'; $('pinIn').value=''; $('pinIn').focus(); } }],['Back',home]]); $('foot').hidden=true; $('pinIn').focus(); $('pinIn').onkeydown=function(e){ e.stopPropagation(); if(e.key==='Enter'){ e.preventDefault(); $('askO').firstChild.click(); } }; } else setup(); };
-function setup(){ P=null; D=Object.assign({},S); if(!ready()) D.ppm=null; ['dist','dev','how','pass'].forEach(function(n){ radios(n,D[n]); }); $('camp').value=S.camp; $('pin').value=S.pin; $('cardS').value=(D.ppm||4)*85.6; $('barMm').value=D.ppm?Math.round(400/D.ppm*10)/10:''; $('setErr').hidden=true; show('sSet'); draw(); }
+function setup(){ P=null; D=Object.assign({},S); if(!ready()) D.ppm=null; ['dist','dev','how','pass'].forEach(function(n){ radios(n,D[n]); }); $('camp').value=S.camp; $('pin').value=S.pin; $('stn').value=S.st; $('bak').checked=S.bak; $('cardS').value=(D.ppm||4)*85.6; $('barMm').value=D.ppm?Math.round(400/D.ppm*10)/10:''; $('setErr').hidden=true; show('sSet'); draw(); }
+var armed=false;
+function sharp(d){ return LINES.map(function(l,i){ return [l, d.dist*TAN5*l/6/5*d.ppm*(window.devicePixelRatio||1)>=1.8, i]; }); }   // the gap needs about 2 screen dots
 function draw(){ var w=+$('cardS').value; $('card').style.width=w+'px'; $('card').style.height=w*53.98/85.6+'px'; $('hCard').hidden=D.how!=='card'; $('hTape').hidden=D.how!=='tape';
   var ppm=D.ppm; $('chkRing').innerHTML=''; if(!ppm){ $('chk').textContent='Not measured yet.'; return; }
-  var mm=D.dist*TAN5*6, gap=D.dist*TAN5/5*ppm*(window.devicePixelRatio||1); $('chk').textContent='Check with a ruler: this ring should be '+mm.toFixed(1)+' mm wide.'+(gap<2?' Warning: this screen is not sharp enough for the 6/6 line. Use a longer distance or a sharper screen.':'');
+  var mm=D.dist*TAN5*6, s=sharp(D), w=s.filter(function(x){return !x[1];}).map(function(x){return '6/'+x[0];}); $('chk').textContent='Check with a ruler: this ring should be '+mm.toFixed(1)+' mm wide.'; $('chkW').hidden=!w.length; $('chkW').textContent=w.length?'This screen cannot draw '+w.join(' and ')+' sharply at '+D.dist/1000+' m, so good eyes may fail '+(w.length>1?'those lines':'that line')+'. '+(D.dist<6000?'Use 6 metres, or a sharper screen.':'Use a sharper screen, or make the projected picture smaller.'):''; armed=false; $('setSave').textContent='Save and open for visitors';
   $('chkRing').innerHTML='<div style="width:'+mm*ppm+'px;height:'+mm*ppm+'px">'+ringSvg('right')+'</div>'; }
 $('cardS').oninput=function(){ D.ppm=+this.value/85.6; draw(); };
+$('cardM').onclick=function(){ $('cardS').stepDown(); $('cardS').oninput(); }; $('cardP').onclick=function(){ $('cardS').stepUp(); $('cardS').oninput(); };
 $('barMm').oninput=function(){ var v=+this.value; D.ppm=v>=20?400/v:null; draw(); };
-$('setSave').onclick=function(){ if(!D.ppm){ $('setErr').textContent='Please measure the screen first (step 3).'; $('setErr').hidden=false; return; } D.camp=$('camp').value.trim(); D.pin=$('pin').value; D.dpr=window.devicePixelRatio||1; S=D; if(!put('vfAdultSetup',S)) alertSave(); home(); };
+$('setSave').onclick=function(){ if(!D.ppm){ $('setErr').textContent='Please measure the screen first (step 3).'; $('setErr').hidden=false; return; } if(!armed&&!sharp(D)[D.pass][1]){ armed=true; $('setErr').textContent='The pass line 6/'+LINES[D.pass]+' is not sharp on this screen, so results may be wrong. Change the distance or screen. To use it anyway, press Save again.'; $('setErr').hidden=false; this.textContent='Save anyway'; return; } D.st=$('stn').value.trim().toUpperCase(); D.bak=$('bak').checked; D.camp=$('camp').value.trim(); D.pin=$('pin').value; D.dpr=window.devicePixelRatio||1; S=D; if(!put('vfAdultSetup',S)) alertSave(); home(); };
 function alertSave(){ $('needSet').textContent='This browser cannot remember the set-up. It works until the page is closed.'; }
 $('setBack').onclick=home; $('toRec').onclick=records; $('recBack').onclick=setup;
-var HEAD=['Number','Name','Date','Time','Language','Age group','Distance glasses','Warning signs','Right eye','Left eye','Colour','Outcome','Reasons','Notes','Colour plates missed'];
-function rows(){ return recs.map(function(r){ var d=new Date(r.t); return [String(r.no).padStart(3,'0'),r.name||'',d.toLocaleDateString('en-GB'),d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),r.lang==='ar'?'Arabic':'English',r.age,r.gl,r.warn,r.R,r.L,r.col,r.out,r.why,r.notes,r.miss]; }); }
+var HEAD=['Number','Name','WhatsApp','Email','Date','Time','Language','Age group','Distance glasses','Warning signs','Right eye','Left eye','Colour','Outcome','Reasons','Notes','Colour plates missed'];
+function rows(){ return recs.map(function(r){ var d=new Date(r.t); return [tid(r),r.name||'',r.ph||'',r.em||'',d.toLocaleDateString('en-GB'),d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),r.lang==='ar'?'Arabic':'English',r.age,r.gl,r.warn,r.R,r.L,r.col,r.out,r.why,r.notes,r.miss]; }); }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
-function records(){ delArm=false; $('recDel').textContent='Delete all results'; $('recMsg').textContent=''; $('recN').textContent=recs.length+(recs.length===1?' person':' people')+', '+recs.filter(function(r){return r.out==='See optometrist'||r.out==='Told to see staff';}).length+' to see the optometrist.';
+function records(){ delArm=false; recs=get('vfAdultResults',recs); $('recDel').textContent='Delete all results'; $('recMsg').textContent=''; $('recN').textContent=recs.length+(recs.length===1?' person':' people')+', '+recs.filter(function(r){return r.out==='See optometrist'||r.out==='Told to see staff';}).length+' to see the optometrist.';
   $('recT').innerHTML='<tr>'+HEAD.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr>'+rows().reverse().map(function(r){return '<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>';}).join('')+'</tr>';}).join(''); show('sRec'); }
-$('recCsv').onclick=function(){ var q=function(c,i){ c=String(c); if(i===1&&/^[=+\-@]/.test(c)) c="'"+c; return i===0||/^\d\/|^<?6\//.test(c)?'"=""'+c+'"""':'"'+c.replace(/"/g,'""')+'"'; }, s='\ufeff'+[HEAD.map(function(h){return '"'+h+'"';}).join(',')].concat(rows().map(function(r){return r.map(q).join(',');})).join('\r\n'), a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'})); a.download='vision-check-results.csv'; document.body.appendChild(a); a.click(); a.remove(); $('recMsg').textContent='Downloaded.'; };
-$('recCopy').onclick=function(){ var s=[HEAD].concat(rows()).map(function(r){return r.join('\t');}).join('\n'); (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(function(){ $('recMsg').textContent='Copied. Paste into Excel or Google Sheets.'; },function(){ $('recMsg').textContent='Copy was blocked. Use Download instead.'; }); };
-var delArm=false;
-$('recDel').onclick=function(){ if(!delArm){ delArm=true; this.textContent='Tap again to delete all'; return; } recs=[]; nextNo=1; put('vfAdultResults',recs); put('vfAdultNext',1); records(); $('recMsg').textContent='All results deleted. Numbers start again from 001.'; };
+function csv(file){ var q=function(c,i){ c=String(c); if(i===0||/^<?6\/\d|^\+\d+$/.test(c)) return '"=""'+c+'"""'; if(/^[=+\-@]/.test(c)) c="'"+c; return '"'+c.replace(/"/g,'""')+'"'; }, s='\ufeff'+[HEAD.map(function(h){return '"'+h+'"';}).join(',')].concat(rows().map(function(r){return r.map(q).join(',');})).join('\r\n'), a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'})); a.download=file; document.body.appendChild(a); a.click(); a.remove(); }
+$('recCsv').onclick=function(){ csv('vision-check-results-'+(S.st?S.st+'-':'')+new Date().toISOString().slice(0,10)+'.csv'); put('vfAdultBacked',recs.length); $('recMsg').textContent='Downloaded. Look in the Downloads folder.'; };
+/* pasted cells: 6/9 would turn into a date and +968 into a sum, so both are written as plain text */
+function cell(c){ c=String(c).replace(/[\t\r\n]/g,' '); if(/^\+\d+$/.test(c)) return c.slice(1).replace(/^(968)(\d{4})(\d{4})$/,'$1 $2 $3').replace(/^(\d{2})(\d{5})(\d+)$/,'$1 $2 $3'); if(/^<?6\/\d/.test(c)) return 'VA '+c; return /^[=+\-@]/.test(c)?"'"+c:c; }
+$('recCopy').onclick=function(){ var s=[HEAD].concat(rows()).map(function(r){return r.map(cell).join('\t');}).join('\n'); (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(function(){ $('recMsg').textContent='Copied. Paste into Excel or Google Sheets.'; },function(){ $('recMsg').textContent='Copy was blocked. Use Download instead.'; }); };
+var delArm=false, trash=null;
+$('recDel').onclick=function(){ if(!delArm){ delArm=true; this.textContent='Tap again to delete all'; $('recMsg').textContent='Have you downloaded the list? Deleting removes it from this computer.'; return; } trash=[recs,get('vfAdultNext',1)]; recs=[]; nextNo=1; put('vfAdultResults',recs); put('vfAdultNext',1); put('vfAdultBacked',0); records(); $('recUndo').hidden=false; $('recMsg').textContent='All results deleted. You can undo this until the page is closed.'; };
+$('recUndo').onclick=function(){ if(!trash) return; recs=trash[0].concat(get('vfAdultResults',[])); nextNo=Math.max(trash[1],get('vfAdultNext',1)); trash=null; put('vfAdultResults',recs); put('vfAdultNext',nextNo); records(); this.hidden=true; $('recMsg').textContent='Results are back.'; };
 window.addEventListener('resize',function(){ if(cur==='sColour'&&K&&!K.busy) paint(K.q[K.log.length]); if(!ready()&&P&&cur!=='sResult'){ save('Not finished'); home(); } });
+(function(){ var d=get('vfAdultDraft',null); if(d&&d.name){ keep(d); drop(); } })();   // someone was in the middle when the page closed
+try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
 home();
 })();
 </script>

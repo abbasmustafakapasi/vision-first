@@ -205,8 +205,8 @@ en:{dir:'ltr',steps:['Questions','Right eye','Left eye','Colour','Result'],
  st:'Please tell the staff now',stb:'These can need care quickly. Speak to the optometrist before doing this check.',told:'I have told them. Continue',stop:'Stop here',
  q2:'Do you wear glasses or contact lenses to see far away?',q2o:['Yes, I am wearing them now','Yes, but I do not have them here','No'],
  q3:'How old are you?',q3o:['Under 40','40 to 59','60 or over'],
- dt:'Your details',dN:'Enter your full name (required)',dP:'WhatsApp number (optional)',dE:'Email (optional)',dC:'I agree that the staff may keep my details and results, and contact me about them.',
- eN:'Please enter your full name.',eP:'Please check the WhatsApp number. Outside Oman, start with + and the country code.',eE:'Please check the email address.',eC:'Please tick the box to agree. If you do not agree, please speak to the staff.',
+ dt:'Your details',dN:'Enter your full name (required)',dP:'Enter your WhatsApp number (required)',dE:'Enter your email address (required)',dC:'I agree that the staff may keep my details and results, and contact me about them.',
+ eN:'Please enter your full name.',eP:'Please enter your WhatsApp number. Outside Oman, start with + and the country code.',eE:'Please enter your email address.',eC:'Please tick the box to agree. If you do not agree, please speak to the staff.',
  stH:'Stand on the {m} metre line',stB:{key:'Take the keyboard with you. Face the screen.',pad:'Take the number pad with you. Face the screen.',mouse:'Take the mouse with you, and something flat to use it on. Face the screen.'},
  glasses:'Keep your distance glasses on.',go:{key:'Press Enter when ready',pad:'Press Enter when ready',mouse:'Click here when ready'},
  prH:'Find the gap in the ring',prB:{key:'Press the arrow key that points the same way as the gap.<br><br>Cannot tell? Press the space bar.',pad:'Press the number on the same side as the gap:<br>8 up, 2 down, 4 left, 6 right.<br><br>Cannot tell? Press 0.',mouse:'Click the arrow that points the same way as the gap.<br><br>Cannot tell? Click “Not sure”.'},
@@ -227,8 +227,8 @@ ar:{dir:'rtl',steps:['أسئلة','العين اليمنى','العين اليس
  st:'يرجى إبلاغ الموظفين الآن',stb:'قد تحتاج هذه الأعراض إلى رعاية سريعة. تحدث إلى أخصائي البصريات قبل إجراء هذا الفحص.',told:'أبلغتهم. متابعة',stop:'التوقف هنا',
  q2:'هل تستخدم نظارة أو عدسات لاصقة لرؤية الأشياء البعيدة؟',q2o:['نعم، وأرتديها الآن','نعم، لكنها ليست معي','لا'],
  q3:'كم عمرك؟',q3o:['أقل من 40','من 40 إلى 59','60 أو أكثر'],
- dt:'بياناتك',dN:'أدخل اسمك الكامل (مطلوب)',dP:'رقم الواتساب (اختياري)',dE:'البريد الإلكتروني (اختياري)',dC:'أوافق على أن يحتفظ الموظفون ببياناتي ونتائجي وأن يتواصلوا معي بشأنها.',
- eN:'يرجى إدخال اسمك الكامل.',eP:'يرجى التحقق من رقم الواتساب. خارج عُمان، ابدأ بعلامة + ورمز الدولة.',eE:'يرجى التحقق من البريد الإلكتروني.',eC:'يرجى وضع علامة في المربع للموافقة. إذا كنت لا توافق، يرجى التحدث إلى الموظفين.',
+ dt:'بياناتك',dN:'أدخل اسمك الكامل (مطلوب)',dP:'أدخل رقم الواتساب (مطلوب)',dE:'أدخل بريدك الإلكتروني (مطلوب)',dC:'أوافق على أن يحتفظ الموظفون ببياناتي ونتائجي وأن يتواصلوا معي بشأنها.',
+ eN:'يرجى إدخال اسمك الكامل.',eP:'يرجى إدخال رقم الواتساب. خارج عُمان، ابدأ بعلامة + ورمز الدولة.',eE:'يرجى إدخال البريد الإلكتروني.',eC:'يرجى وضع علامة في المربع للموافقة. إذا كنت لا توافق، يرجى التحدث إلى الموظفين.',
  stH:'قف على خط {m} أمتار',stB:{key:'خذ لوحة المفاتيح معك وقف مواجهًا للشاشة.',pad:'خذ لوحة الأرقام معك وقف مواجهًا للشاشة.',mouse:'خذ الفأرة معك وسطحًا مستويًا لاستخدامها، وقف مواجهًا للشاشة.'},
  glasses:'أبقِ نظارة المسافات على عينيك.',go:{key:'اضغط Enter عندما تكون جاهزًا',pad:'اضغط Enter عندما تكون جاهزًا',mouse:'انقر هنا عندما تكون جاهزًا'},
  prH:'ابحث عن الفتحة في الحلقة',prB:{key:'اضغط مفتاح السهم الذي يشير إلى جهة الفتحة نفسها.<br><br>لا تستطيع التحديد؟ اضغط مفتاح المسافة.',pad:'اضغط الرقم الموجود في جهة الفتحة:<br>8 أعلى، 2 أسفل، 4 يسار، 6 يمين.<br><br>لا تستطيع التحديد؟ اضغط 0.',mouse:'انقر السهم الذي يشير إلى جهة الفتحة نفسها.<br><br>لا تستطيع التحديد؟ انقر «لست متأكدًا».'},
@@ -290,13 +290,13 @@ function start(l){
 function q1(){ var t=T(); ask(t.q1,t.q1b,[[t.no,function(){P.warn='No';q2();}],[t.yes,function(){P.warn='Yes';ask(t.st,t.stb,[[t.told,q2],[t.stop,function(){save('Told to see staff');home();}]],0);}]],0); }
 function q2(){ var t=T(); ask(t.q2,'',t.q2o.map(function(x,i){ return [x,function(){ P.gl=['Wearing','Not with them','None'][i]; q3(); }]; }),0); }
 function q3(){ var t=T(); ask(t.q3,'',t.q3o.map(function(x,i){ return [x,function(){ P.age=TX.en.q3o[i]; stand(); }]; }),0); }
-/* Name is required; WhatsApp and e-mail are optional; consent is required because the results are kept with the name. */
+/* Name is required; WhatsApp and e-mail are required too; consent is required because the results are kept with the name. */
 function details(){ var t=T(), fld=function(id,l,type,max,extra){ return '<label class="fld"><span>'+l+'</span><input id="'+id+'" type="'+type+'" maxlength="'+max+'" autocomplete="off" '+extra+'></label>'; };
-  ask(t.dt,'<div class="flds">'+fld('dName',t.dN,'text',60,'dir="auto" style="width:100%" required')+fld('dPh',t.dP,'tel',20,'dir="ltr" placeholder="9123 4567"')+fld('dEm',t.dE,'text',80,'dir="ltr" inputmode="email" autocapitalize="off" spellcheck="false"')+'</div><label class="cons"><input type="checkbox" id="dOk"><span>'+t.dC+'</span></label><p class="alert" id="dErr" role="alert" hidden></p>',[[t.cOk,function(){
+  ask(t.dt,'<div class="flds">'+fld('dName',t.dN,'text',60,'dir="auto" style="width:100%" required')+fld('dPh',t.dP,'tel',20,'dir="ltr" placeholder="9123 4567" required')+fld('dEm',t.dE,'text',80,'dir="ltr" inputmode="email" required autocapitalize="off" spellcheck="false"')+'</div><label class="cons"><input type="checkbox" id="dOk"><span>'+t.dC+'</span></label><p class="alert" id="dErr" role="alert" hidden></p>',[[t.cOk,function(){
     var bad=function(id,m){ $('dErr').textContent=m; $('dErr').hidden=false; $(id).focus(); }, n=$('dName').value.trim().replace(/\s+/g,' '), ph=phone($('dPh').value), em=$('dEm').value.trim();
     if(n.length<3||!/\p{L}/u.test(n)) return bad('dName',t.eN);
-    if(ph===null) return bad('dPh',t.eP);
-    if(em&&!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(em)) return bad('dEm',t.eE);
+    if(!ph) return bad('dPh',t.eP);
+    if(!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(em)) return bad('dEm',t.eE);
     if(!$('dOk').checked) return bad('dOk',t.eC);
     P.name=n; P.ph=ph; P.em=em; put('vfAdultNext',P.no+1); q1(); }]],0); $('dName').focus(); }
 function phone(s){   // '' = not given, null = not a valid number. 8 digits = an Oman number.

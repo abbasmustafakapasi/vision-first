@@ -106,6 +106,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:36px}
 #idle{position:fixed;inset:0;background:rgba(16,48,63,.88);display:grid;place-items:center;z-index:9;color:#fff;text-align:center;padding:24px}
 @media (max-width:760px){.two{grid-template-columns:1fr}.two svg{max-height:26vh}.cwrap{grid-template-columns:1fr}header{padding:10px 16px;flex-wrap:wrap}#steps li:not(.now){display:none}footer{flex-direction:column;align-items:flex-start;gap:4px}}
 @media print{header #steps,footer,.noprint,#idle{display:none!important}body{display:block}.scr{padding:10mm;overflow:visible}.tag{border:1px solid #000}}
+.pw{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}.eyebtn{display:inline-grid;place-items:center;width:44px;height:40px;border:2px solid #10303f;border-radius:10px;background:#fff;color:#10303f;cursor:pointer;padding:0}.eyebtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 </style>
 </head>
 <body>
@@ -162,9 +163,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:36px}
   <fieldset><legend>4. Pass line for each eye</legend>
     <label><input type="radio" name="pass" value="5">6/6</label><label><input type="radio" name="pass" value="4">6/9</label><label><input type="radio" name="pass" value="3">6/12</label>
     <p class="note">The optometrist decides this. Anyone below the line, or with two or more lines of difference between the eyes, is asked to see the optometrist.</p></fieldset>
-  <fieldset><legend>5. Optional</legend>
+  <fieldset><legend>5. Other settings</legend>
     <label>Name at the top <input type="text" id="camp" maxlength="40" placeholder="e.g. camp or shop name"></label>
-    <label>Staff PIN <input type="password" id="pin" maxlength="8" inputmode="numeric" style="width:130px" autocomplete="off"></label>
+    <label>Staff PIN <span class="pw"><input type="password" id="pin" maxlength="8" inputmode="numeric" style="width:130px" autocomplete="off"><button type="button" class="eyebtn" data-for="pin"></button></span></label>
     <label>Station letter <input type="text" id="stn" maxlength="2" style="width:80px" placeholder="A"></label>
     <p class="note">Using two or more laptops? Give each one a different letter, so the numbers are A001, B001 and so on.</p>
     <label><input type="checkbox" id="bak" style="width:20px;height:20px"> Save a backup file in Downloads after every 10 people</label>
@@ -420,8 +421,18 @@ $('idGo').onclick=poke;
 /* ---------- staff ---------- */
 var D=null;
 function radios(n,v){ Array.prototype.forEach.call(document.getElementsByName(n),function(r){ r.checked=r.value===String(v); r.onchange=function(){ D[n]=n==='dev'||n==='how'?r.value:+r.value; draw(); }; }); }
-$('staff').onclick=function(){ if(S.pin){ ask('Staff PIN','<input type="password" id="pinIn" aria-label="Staff PIN" inputmode="numeric" autocomplete="off" style="font-size:2rem;padding:10px 14px;border:2px solid #10303f;border-radius:10px;width:240px"> <span id="pinNo"></span>',[['Open',function(){ if($('pinIn').value===S.pin) setup(); else { $('pinNo').textContent='Wrong PIN'; $('pinIn').value=''; $('pinIn').focus(); } }],['Back',home]]); $('foot').hidden=true; $('pinIn').focus(); $('pinIn').onkeydown=function(e){ e.stopPropagation(); if(e.key==='Enter'){ e.preventDefault(); $('askO').firstChild.click(); } }; } else setup(); };
-function setup(){ P=null; D=Object.assign({},S); if(!ready()) D.ppm=null; ['dist','dev','how','pass'].forEach(function(n){ radios(n,D[n]); }); $('camp').value=S.camp; $('pin').value=S.pin; $('stn').value=S.st; $('bak').checked=S.bak; $('cardS').value=(D.ppm||4)*85.6; $('barMm').value=D.ppm?Math.round(400/D.ppm*10)/10:''; $('setErr').hidden=true; show('sSet'); draw(); }
+/* Show or hide the PIN. Shut eye = dots, open eye = the PIN can be read. */
+var EYE_OPEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    EYE_SHUT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10c2.6 3.4 6 5 10 5s7.400-1.600 10-5M5 13.500 3.500 16M9.500 15l-.7 2.800M14.500 15l.7 2.800M19 13.500l1.500 2.500"/></svg>';
+function eyeSet(b,on){ $(b.dataset.for).type=on?'text':'password'; b.innerHTML=on?EYE_OPEN:EYE_SHUT; b.setAttribute('aria-label',on?'Hide PIN':'Show PIN'); b.setAttribute('aria-pressed',on); }
+function eyeWire(){ Array.prototype.forEach.call(document.querySelectorAll('.eyebtn'),function(b){ if(!$(b.dataset.for)) return; eyeSet(b,false); b.onclick=function(){ eyeSet(b,$(b.dataset.for).type==='password'); $(b.dataset.for).focus(); }; b.onkeydown=function(e){ e.stopPropagation(); }; }); }
+/* Forgotten PIN: add #resetpin to the end of the page address. Removes the PIN only; results stay. */
+function resetPin(){ if(location.hash.toLowerCase()!=='#resetpin') return false; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){ location.hash=''; }
+  P=null; R=null; lang='en'; clearInterval(closeT);
+  ask('Remove the staff PIN?','Saved results and set-up will stay. You can set a new PIN in Staff set-up.',[['Remove PIN',function(){ S.pin=''; put('vfAdultSetup',S); ask('PIN removed','Open Staff set-up to choose a new one.',[['Staff set-up',setup],['Home',home]]); $('foot').hidden=true; }],['Cancel',home]]); $('foot').hidden=true; return true; }
+window.addEventListener('hashchange',resetPin);
+$('staff').onclick=function(){ if(S.pin){ ask('Staff PIN','<input type="password" id="pinIn" aria-label="Staff PIN" inputmode="numeric" autocomplete="off" style="font-size:2rem;padding:10px 14px;border:2px solid #10303f;border-radius:10px;width:240px"> <button type="button" class="eyebtn" data-for="pinIn"></button> <span id="pinNo"></span>',[['Open',function(){ if($('pinIn').value===S.pin) setup(); else { $('pinNo').textContent='Wrong PIN'; $('pinIn').value=''; $('pinIn').focus(); } }],['Back',home]]); $('foot').hidden=true; eyeWire(); $('pinIn').focus(); $('pinIn').onkeydown=function(e){ e.stopPropagation(); if(e.key==='Enter'){ e.preventDefault(); $('askO').firstChild.click(); } }; } else setup(); };
+function setup(){ P=null; D=Object.assign({},S); if(!ready()) D.ppm=null; ['dist','dev','how','pass'].forEach(function(n){ radios(n,D[n]); }); $('camp').value=S.camp; $('pin').value=S.pin; $('stn').value=S.st; $('bak').checked=S.bak; $('cardS').value=(D.ppm||4)*85.6; $('barMm').value=D.ppm?Math.round(400/D.ppm*10)/10:''; $('setErr').hidden=true; eyeWire(); show('sSet'); draw(); }
 var armed=false;
 function sharp(d){ return LINES.map(function(l,i){ return [l, d.dist*TAN5*l/6/5*d.ppm*(window.devicePixelRatio||1)>=1.8, i]; }); }   // the gap needs about 2 screen dots
 function draw(){ var w=+$('cardS').value; $('card').style.width=w+'px'; $('card').style.height=w*53.98/85.6+'px'; $('hCard').hidden=D.how!=='card'; $('hTape').hidden=D.how!=='tape';
@@ -450,7 +461,7 @@ $('recUndo').onclick=function(){ if(!trash) return; recs=trash[0].concat(get('vf
 window.addEventListener('resize',function(){ if(cur==='sColour'&&K&&!K.busy) paint(K.q[K.log.length]); if(!ready()&&P&&cur!=='sResult'){ save('Not finished'); home(); } });
 (function(){ var d=get('vfAdultDraft',null); if(d&&d.name){ keep(d); drop(); } })();   // someone was in the middle when the page closed
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
-home();
+if(!resetPin()) home();
 })();
 </script>
 </body>

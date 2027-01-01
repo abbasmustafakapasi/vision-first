@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#bfe9ff">
 <title>Vision First Kids — Magic Rings and Colour Spots</title>
-<meta name="author" content="Abbas Mustafa Kapasi">
+<meta name="author" content="Team Vision First, School Code 90252">
 <style>
 :root{
   --ink:#24214a;--soft:#5b5880;--sky:#bfe9ff;--sky2:#e8f7ff;--sun:#ffd34d;--sun-d:#e0a800;
@@ -419,8 +419,8 @@ body.quiet .floaty{display:none}
   </section>
 
   <div class="credits">
-    Created by <b>Abbas Mustafa Kapasi</b> · Team Vision First (Aayush, Dhanush, Madhav), Indian School Bousher, Muscat<br>
-    <a href="./">Classroom version</a> · <a href="marker.html">Marker Mode</a><br>
+    Created by <b>Team Vision First</b> · School Code 90252<br>
+    <a href="index.html">Classroom version</a> · <a href="marker.html">Marker Mode</a><br>
     Mystery Egg animals: <a href="https://github.com/jdecked/twemoji">Twemoji</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
   </div>
 </div>
@@ -909,7 +909,7 @@ function buildSlip(r){
     '<p style="font-size:14pt"><b>'+(g.pass?'Passed the screening.':'Please take your child to an optometrist for a full eye test.')+'</b></p><p>'+g.why+'</p>'; }
   if(r.colour){ var c=r.colour; h+='<h3>Colour vision</h3><p><b>'+c.label+'</b>'+(c.res==='invalid'?'':' ('+c.n+' of '+c.tot+' plates read)')+'</p><p>'+c.why+'</p><p style="font-size:10pt">Red-green colour vision only. The dot plates are our own design and have not yet been compared with a standard colour chart.</p>'; }
   h+='<p style="font-size:10pt;margin-top:8mm">This was a screening game, not an eye examination or a diagnosis. If your child has headaches, squints, mixes up colours, or finds it hard to see the board, please visit an optometrist even if they passed.</p>'+
-    '<p style="font-size:9pt;color:#555">Vision First Kids · created by Abbas Mustafa Kapasi and Team Vision First, Indian School Bousher, Muscat</p>';
+    '<p style="font-size:9pt;color:#555">Vision First Kids · created by Team Vision First, School Code 90252</p>';
   $('slip').innerHTML=h;
 }
 function plainEye(b){ return b<0?'worse than 6/36':'6/'+LINES[b]; }
@@ -945,7 +945,7 @@ function buildCert(){
     '<h1 style="font-size:28pt;margin:6mm 0 2mm">'+t.certT+'</h1>'+
     '<p style="font-size:15pt">'+(run.code?'<b>'+run.code.replace(/[<>&]/g,'')+'</b><br>':'')+t.certB+'</p>'+
     '<p style="font-size:30pt;margin:4mm 0">'+(run.sticker?'<span style="font-size:48pt">'+run.sticker+'</span><br>':'')+'⭐⭐⭐⭐⭐</p>'+
-    '<p style="font-size:11pt">'+run.date.toLocaleDateString('en-GB')+' · Vision First Kids · created by Abbas Mustafa Kapasi</p></div>';
+    '<p style="font-size:11pt">'+run.date.toLocaleDateString('en-GB')+' · Vision First Kids · Team Vision First, School Code 90252</p></div>';
 }
 function eyeTxt(b){ return b<0?'<6/36':'6/'+LINES[b]; }
 var CSHORT={ok:'Normal',repeat:'Repeat',refer:'Refer',invalid:'Not valid'};

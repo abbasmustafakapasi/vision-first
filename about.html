@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vision First: why and who</title><meta name="author" content="Team Vision First, School Code 90252">
+<style>
+:root{--ink:#24214a;--sun:#ffd34d;--grape:#7c5cff;--mint:#3fd0b0;--coral:#ff6f61}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Nunito","Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#bfe9ff,#e8f7ff);min-height:100vh;line-height:1.45;font-size:clamp(17px,1.5vw,24px)}
+button,a{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:1250px;margin:auto;padding:18px 16px 30px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-weight:800}
+.pill{background:#fff;border:2px solid var(--ink);border-radius:99px;padding:5px 14px;text-decoration:none;font-size:.85em}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+nav button{border:3px solid var(--ink);border-radius:18px;background:#fff;padding:12px 8px;font-weight:800}
+nav button[aria-selected=true]{background:var(--grape);color:#fff}
+button:focus-visible,a:focus-visible{outline:4px solid #e0a800;outline-offset:2px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:26px;box-shadow:0 7px 0 var(--ink);padding:clamp(18px,2.6vw,36px)}
+h1{font-size:1.9em;line-height:1.12;margin:0 0 .35em}h2{font-size:1.15em;margin:0 0 .2em}p{margin:.3em 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+.box{border:3px solid var(--ink);border-radius:20px;padding:16px}
+.num{display:inline-grid;place-items:center;width:2em;height:2em;border-radius:50%;background:var(--sun);border:3px solid var(--ink);font-weight:800;margin-bottom:6px}
+.board{background:#1f5c49;border:12px solid #9a5b2c;border-radius:14px;color:#fff;padding:30px 16px;text-align:center;font-weight:800;font-size:1.7em;line-height:1.5;overflow:hidden}
+.board div{transition:filter .5s}.board.blur div{filter:blur(11px)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.b{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px 16px;font-weight:800;text-decoration:none;display:inline-block;text-align:start}
+.b[aria-pressed=true]{background:var(--sun)}.b.go{background:var(--coral);color:#24214a}
+.say{min-height:3em;font-weight:700;margin-top:12px}
+.small{font-size:.8em;color:#5b5880}.who{display:grid;gap:10px}
+.pens{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.pen{text-align:center;font-weight:800;min-height:7.2em}.pen i{display:block;width:3em;height:7.5em;margin:0 auto 6px;clip-path:polygon(50% 0,100% 30%,100% 100%,0 100%,0 30%);transition:background .5s}
+#ans{background:#efeaff;min-height:12em}
+.note{background:#fff7d6;border:2px solid #e9c65a;border-radius:14px;padding:10px 14px;margin-top:18px;font-size:.88em}
+.foot{text-align:center;margin-top:18px;font-size:.8em}[hidden]{display:none!important}
+@media(max-width:760px){.two,.three{grid-template-columns:1fr}nav{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.board div,.pen i{transition:none}}
+</style></head><body><div class="wrap">
+<div class="top"><span>👁️ Vision First</span><a class="pill" href="kids.html">Go to the kids' eye check</a></div>
+<nav role="tablist"><button role="tab" id="t0" aria-controls="p0">Why early?</button><button role="tab" id="t1" aria-controls="p1">How a school does it</button><button role="tab" id="t2" aria-controls="p2">Colour vision</button><button role="tab" id="t3" aria-controls="p3">Who is it for?</button></nav>
+<main class="card">
+<section id="p0" role="tabpanel" aria-labelledby="t0"><div class="two">
+<div><h1>A weak eye can hide.</h1><p>This child has one weak eye. Cover each eye and see what happens.</p>
+<div class="btns" id="eyes"><button class="b" data-e="both">Both eyes open</button><button class="b" data-e="weak">Cover the weak eye</button><button class="b" data-e="strong">Cover the strong eye</button></div>
+<p class="say" id="eyeSay" aria-live="polite"></p></div>
+<div><div class="board" id="board"><div>7 + 5 = 12<br>The sun is hot.<br>Homework: page 9</div></div><p class="small">The blur is an artist's idea. Real eyesight differs from child to child.</p></div></div>
+<div class="note"><b>Lazy eye (amblyopia)</b> means the brain does not use one eye properly. Found early, it can be treated well. Found late, it is much harder to treat, and glasses alone often cannot bring the sight back.</div></section>
+<section id="p1" role="tabpanel" aria-labelledby="t1" hidden><h1>The class teacher can do it.</h1><p>The school does not have to wait for an outside eye camp.</p>
+<div class="three"><div class="box" style="background:#dff3ff"><span class="num">1</span><h2>Open the website</h2><p>Measure the screen once, so the rings are the right size.</p></div>
+<div class="box" style="background:#dcf7ef"><span class="num">2</span><h2>Stand 3 metres away</h2><p>The child covers one eye and points to the gap in the ring.</p></div>
+<div class="box" style="background:#ffe6e2"><span class="num">3</span><h2>Read the result</h2><p>Pass, or please see an optometrist. Print a slip for the parents.</p></div></div>
+<div class="note"><b>Check again every 6 months,</b> especially children under 10. A child's eyes can change as they grow. Six months is our suggestion.</div></section>
+<section id="p2" role="tabpanel" aria-labelledby="t2" hidden><div class="two">
+<div><h1>"Pick the red pencil."</h1><p>Some children cannot tell which one it is. They often do not know that others see it differently.</p>
+<div class="btns" id="cols"><button class="b" data-c="0">Most children see</button><button class="b" data-c="1">A colour-blind child may see</button></div>
+<p class="say" id="colSay" aria-live="polite"></p><div class="btns"><a class="b go" href="kids.html">Open the kids' check</a></div></div>
+<div><div class="pens" id="pens"></div><p class="small">The colours are an artist's idea. Colour vision differs from child to child.</p></div></div>
+<div class="note"><b>About 1 in 12 boys and 1 in 200 girls</b> have a red-green colour vision problem. It usually cannot be cured, but a teacher who knows can help: write the colour's name, and do not use colour alone. Our dot pictures are a first check only. An eye specialist must confirm it.</div></section>
+<section id="p3" role="tabpanel" aria-labelledby="t3" hidden><h1>Who do you want to check?</h1><div class="two" style="align-items:start"><div class="who" id="who"></div><div class="box" id="ans" aria-live="polite"></div></div></section>
+</main>
+<p class="foot">Screening only, not a diagnosis. Created by Team Vision First · School Code 90252</p></div>
+<script>
+var $=function(i){return document.getElementById(i);};
+function tab(n){for(var i=0;i<4;i++){$('p'+i).hidden=i!==n;$('t'+i).setAttribute('aria-selected',i===n);}}
+[0,1,2,3].forEach(function(i){$('t'+i).onclick=function(){tab(i);};});
+var EYE={both:'The board looks clear. The child does not notice anything wrong.',weak:'Still clear. The strong eye is doing all the work.',strong:'Now the problem shows. That is why we check each eye alone.'};
+var eb=$('eyes').querySelectorAll('button');
+function eye(k){$('board').className='board'+(k==='strong'?' blur':'');$('eyeSay').textContent=EYE[k];eb.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.e===k);});}
+eb.forEach(function(b){b.onclick=function(){eye(b.dataset.e);};});
+var PEN=[['Red','#c8372d','#857a2c'],['Green','#4f9a3a','#8f8334'],['Brown','#8a5a2b','#73692a']],cb=$('cols').querySelectorAll('button');
+function col(n){$('pens').innerHTML||PEN.forEach(function(){var d=document.createElement('div');d.className='pen';d.innerHTML='<i></i><span></span>';$('pens').appendChild(d);});
+PEN.forEach(function(p,i){var d=$('pens').children[i];d.firstChild.style.background=p[n+1];d.lastChild.textContent=n?'?':p[0];});
+$('colSay').textContent=n?'Now the three look almost the same. The child may guess, or copy a friend.':'Red, green and brown are easy to tell apart.';cb.forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.c===n);});}
+cb.forEach(function(b){b.onclick=function(){col(+b.dataset.c);};});
+var K='<a class="b go" href="kids.html">Open the kids\' check</a>',A='<a class="b go" href="adult.html">Open the adult check</a>';
+var WHO=[
+['🧒 A child who can\'t read yet (about 4 and up)','No reading or speaking needed','The child only points to the gap. Hoot explains the game in English or Arabic. Play the practice round first.',K],
+['📚 A school child','A quick check in school','The class teacher can run it. Repeat it every 6 months, especially under 10.',K],
+['💛 A specially-abled child','If the child can point, try it','Eye problems can be missed when a family is managing many other things. Go slowly and use the practice round. If the child can\'t do the game, that is not a pass. Please see an eye doctor.',K],
+['🧑 An adult','Check yourself at home','Check your distance sight and colour vision without help. It does not check the health of the eye, so regular eye exams still matter.',A],
+['👶 A child under 4','Please see an eye doctor','This game is too hard for many children this young. Eye doctors have special tools that need no answers from the child.','']];
+WHO.forEach(function(w,i){var b=document.createElement('button');b.className='b';b.textContent=w[0];b.onclick=function(){who(i);};$('who').appendChild(b);});
+function who(n){var w=WHO[n];$('ans').innerHTML='<h2>'+w[1]+'</h2><p>'+w[2]+'</p>'+(w[3]?'<div class="btns">'+w[3]+'</div>':'');[].forEach.call($('who').children,function(b,i){b.setAttribute('aria-pressed',i===n);});}
+tab(0);eye('both');col(0);who(0);
+</script></body></html>
